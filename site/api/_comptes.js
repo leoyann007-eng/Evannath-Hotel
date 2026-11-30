@@ -288,7 +288,8 @@ function creer({ jeton, secours, secret }) {
        qu'elle n'est pas activee, la session n'ouvre que l'ecran qui
        l'active (admin.js). */
     return { id: c.id, nom: c.nom, courriel: c.courriel, role: c.role, provisoire: !!c.provisoire,
-      mfa: !!c.mfa, mfaAFaire: !c.mfa, codesRestants: c.mfa ? (c.mfa.codes || []).length : 0 };
+      mfa: !!c.mfa, mfaAFaire: !c.mfa, codesRestants: c.mfa ? (c.mfa.codes || []).length : 0,
+      guide: c.guide || null };
   }
 
   const public_ = (c) => ({ id: c.id, nom: c.nom, courriel: c.courriel, role: c.role,
@@ -725,6 +726,26 @@ function creer({ jeton, secours, secret }) {
     return l.ok ? l.d.journal : [];
   }
 
+  /** Le guide de prise en main (admin/guide.js) : la visite est faite, et
+   *  la derniere nouveaute lue. Garde sur le compte, pas dans le navigateur :
+   *  le guide ne revient pas sur un autre telephone. Pas de ligne au
+   *  journal — ce n'est pas une modification du site. L'acces de secours
+   *  n'a pas de compte : le navigateur s'en souvient (local). */
+  async function guideVu(qui, { visite, nouveaute } = {}) {
+    if (qui.secours) return { code: 200, corps: { ok: true, local: true } };
+    const n = nouveaute == null ? null : String(nouveaute);
+    if (n !== null && !/^[0-9a-z-]{1,40}$/.test(n)) return { code: 422, corps: { ok: false } };
+    const w = await modifier(async (d) => {
+      const c = d.comptes.find((x) => x.id === qui.id);
+      if (!c) return { annuler: { code: 401, corps: { ok: false } } };
+      const g = c.guide || {};
+      c.guide = { visite: !!(g.visite || visite), nouveaute: n !== null && n > (g.nouveaute || '') ? n : (g.nouveaute || '') };
+    });
+    if (!w.ok) return refusModif(w);
+    if (w.annule) return w.valeur;
+    return { code: 200, corps: { ok: true } };
+  }
+
   async function combien() {
     const l = await lire();
     return l.ok ? l.d.comptes.length : null;
@@ -732,7 +753,7 @@ function creer({ jeton, secours, secret }) {
 
   return { session, entrer, entrerCode, sortie, changerMdp, lister, enregistrer, reinitialiser,
     supprimer, journal, combien, mfaPreparer, mfaActiver, mfaCodes, mfaReinitialiser,
-    sessionsFermer, mesConnexions };
+    sessionsFermer, mesConnexions, guideVu };
 }
 
 module.exports = { ROLES, droitRequis, peut, creer,

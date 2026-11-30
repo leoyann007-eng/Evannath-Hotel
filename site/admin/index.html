@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="/admin/comptes.css">
 <link rel="stylesheet" href="/admin/referencement.css">
 <link rel="stylesheet" href="/admin/demandes.css">
+<link rel="stylesheet" href="/admin/guide.css">
 <script src="/admin/icones.js"></script>
 <style>
 /* Les polices de la marque, hebergees par le site : l'administration ne
@@ -1031,6 +1032,8 @@ async function charger() {
   appliquerTarifs();
   ETAT.images = images;
   rendre();
+  /* La premiere connexion, ou une mise a jour : le guide (guide.js). */
+  if (typeof gdAuChargement === 'function') gdAuChargement();
 }
 
 function appliquerTarifs() {
@@ -3193,5 +3196,6 @@ appel('etat').then((r) => { if (r.ok) montrerCadre(); }).catch(() => {});
 <script src="/admin/comptes.js"></script>
 <script src="/admin/referencement.js"></script>
 <script src="/admin/demandes.js"></script>
+<script src="/admin/guide.js"></script>
 </body>
 </html>
