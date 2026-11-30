@@ -233,7 +233,9 @@ body.res .voile{opacity:1;visibility:visible}
 @media(prefers-reduced-motion:reduce){.js .panel,.voile{transition:none}}
 .panel .from{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);font-weight:600}
 .panel .rate{font-family:var(--f-display);font-size:2.3rem;color:var(--bronze);line-height:1;margin:6px 0 2px;font-variant-numeric:tabular-nums}
-.panel .per{font-size:12px;color:var(--muted);margin-bottom:24px}
+.panel .per{font-size:12px;color:var(--muted);margin-bottom:16px}
+.horaires{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--prose);padding:11px 0;margin-bottom:22px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.horaires svg{width:17px;height:17px;flex:0 0 auto;stroke:var(--bronze);fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
 .pf{margin-bottom:16px}
 .pf label{display:block;font-size:9.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--bronze);margin-bottom:7px;font-weight:700}
 .pf input,.pf select{width:100%;min-width:0;min-height:46px;background:transparent;border:1px solid var(--line);color:var(--cream);font:400 15px/1.4 var(--f-body);padding:10px 12px;outline:none;transition:.3s}
@@ -545,6 +547,7 @@ for c in CHAMBRES:
   <span class="from" data-t="apd">À partir de</span>
   <div class="rate" id="prix-panneau"><span data-prix-de="%s">%s</span> <span style="font-size:1rem">FCFA</span></div>
   <div class="per" data-t="pern">par nuit, petit-déjeuner inclus</div>
+  <div class="horaires"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span data-t="hor">Arrivée dès 14 h 00 · départ avant 12 h 00</span></div>
 
   <form id="bkf">
     <div class="two">
