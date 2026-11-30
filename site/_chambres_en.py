@@ -46,8 +46,8 @@ EN = {
    p3="The dining room makes the difference for anyone staying more than three nights.",
    plus=[('Private dining room', 'Seats three'),
          ('Pool-view balcony', 'And over the jacuzzi')],
-   caps=['The four-poster', 'The lounge', 'The view', 'The balcony',
-         'The dining room', 'The linen', 'The mirror', 'The shower', 'The TV corner']),
+   caps=['The four-poster', 'The dining room', 'The balcony',
+         'The linen', 'The mirror', 'The shower', 'The TV corner']),
 
  'suite-anglaise': dict(
    tag='Lagoon view', meta='2 guests · lagoon view · the finest sunset',
