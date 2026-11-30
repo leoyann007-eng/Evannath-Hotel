@@ -24,6 +24,8 @@ const DM = {
   cherche: '',
   ouverte: null,        // l'id de la demande dépliée
   envoi: false,
+  vue: 'liste',         // liste | bilan
+  mois: null,           // le mois du bilan : 'AAAA-MM' (null : le mois en cours)
 };
 
 const DM_STATUTS = {
@@ -175,11 +177,117 @@ function dmFiche(x) {
   </div>`;
 }
 
+/* ── Le bilan du mois ──────────────────────────────────────────────────
+   Ce que le site a apporté : par type de demande, combien sont arrivées,
+   combien ont eu une réponse, combien sont gagnées, pour quel montant, et
+   en combien de temps on a répondu. Une demande compte dans le mois où
+   elle est ARRIVÉE, même si elle est gagnée plus tard : le bilan d'un mois
+   peut donc encore bouger tant que ses demandes sont en cours. */
+const DM_MOIS = (iso) => String(iso || '').slice(0, 7);
+function dmMoisCourant() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+}
+function dmDecaler(mois, n) {
+  const [a, m] = mois.split('-').map(Number);
+  const d = new Date(a, m - 1 + n, 1);
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+}
+const dmNomMois = (mois) => new Date(mois + '-15T12:00:00').toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+const dmF = (n) => Math.round(n).toLocaleString('fr-FR') + ' F';
+
+/** Les chiffres d'un lot de demandes. */
+function dmCompter(L) {
+  const recues = L.length;
+  const repondues = L.filter((x) => x.statut !== 'nouvelle').length;
+  const gagnees = L.filter((x) => x.statut === 'gagnee');
+  const perdues = L.filter((x) => x.statut === 'perdue').length;
+  const ca = gagnees.reduce((s, x) => s + (Number(x.montant) || 0), 0);
+  const delais = L.filter((x) => x.repondue).map((x) => new Date(x.repondue) - new Date(x.cree)).filter((t) => t >= 0);
+  const delai = delais.length ? delais.reduce((s, t) => s + t, 0) / delais.length : null;
+  const tranchees = gagnees.length + perdues;
+  return { recues, repondues, gagnees: gagnees.length, perdues, ca, delai,
+    sansMontant: gagnees.filter((x) => x.montant == null).length,
+    taux: tranchees ? Math.round(100 * gagnees.length / tranchees) : null };
+}
+function dmDuree(ms) {
+  if (ms === null) return '—';
+  const h = ms / 3600e3;
+  if (h < 1) return Math.max(1, Math.round(ms / 60e3)) + ' min';
+  if (h < 48) return Math.round(h) + ' h';
+  return Math.round(h / 24) + ' j';
+}
+
+function vueBilan(L) {
+  const mois = DM.mois || dmMoisCourant();
+  const duMois = L.filter((x) => DM_MOIS(x.cree) === mois);
+  const t = dmCompter(duMois);
+  const avant = dmCompter(L.filter((x) => DM_MOIS(x.cree) === dmDecaler(mois, -1)));
+  const ecart = (n, p) => (p ? (n >= p ? '+' : '') + (n - p) + ' par rapport au mois précédent' : 'Pas de comparaison possible');
+  const chiffre = (n, l, sous, icone, cl) => `<div class="chiffre ${cl || ''}">
+    <span class="h">${l}<i>${ic(icone)}</i></span><b>${n}</b><small>${sous}</small></div>`;
+
+  const lignes = Object.entries(DM_TYPES).map(([k, nom]) => {
+    const c = dmCompter(duMois.filter((x) => x.type === k));
+    if (!c.recues) return '';
+    return `<tr><th scope="row">${nom}</th><td>${c.recues}</td><td>${c.repondues}</td><td>${c.gagnees}</td>
+      <td>${c.perdues}</td><td>${c.ca ? dmF(c.ca) : '—'}</td><td>${dmDuree(c.delai)}</td></tr>`;
+  }).join('');
+
+  /* Les six derniers mois, pour voir la tendance d'un coup d'œil. */
+  const six = [];
+  for (let i = 5; i >= 0; i--) {
+    const m = dmDecaler(mois, -i);
+    six.push([m, dmCompter(L.filter((x) => DM_MOIS(x.cree) === m))]);
+  }
+  const max = Math.max(1, ...six.map(([, c]) => c.recues));
+  const tendance = six.map(([m, c]) => `<div class="dm-barre${m === mois ? ' ici' : ''}">
+      <span class="dm-n">${c.recues}</span>
+      <span class="dm-col"><i style="height:${Math.round(100 * c.recues / max)}%"></i>
+        <i class="g" style="height:${Math.round(100 * c.gagnees / max)}%"></i></span>
+      <span class="dm-m">${new Date(m + '-15T12:00:00').toLocaleDateString('fr-FR', { month: 'short' })}</span></div>`).join('');
+
+  return `<div class="dm-bilan-tete">
+      <button type="button" class="btn-ic" data-dm-mois="-1" aria-label="Mois précédent" title="Mois précédent">${ic('chev', 'dm-gauche')}</button>
+      <h2>${dmNomMois(mois)}</h2>
+      <button type="button" class="btn-ic" data-dm-mois="1" aria-label="Mois suivant" title="Mois suivant"
+        ${mois >= dmMoisCourant() ? 'disabled' : ''}>${ic('chev')}</button>
+    </div>
+    <div class="chiffres">
+      ${chiffre(t.recues, 'Demandes reçues', ecart(t.recues, avant.recues), 'mail')}
+      ${chiffre(t.gagnees, 'Gagnées', t.taux === null ? 'Aucune encore tranchée' : t.taux + ' % de celles qui sont tranchées', 'check', 'vert')}
+      ${chiffre(t.ca ? dmF(t.ca) : '0 F', 'Chiffre d’affaires', t.sansMontant ? t.sansMontant + ' gagnée' + (t.sansMontant > 1 ? 's' : '') + ' sans montant saisi' : 'Montants saisis à la main', 'tag', '')}
+      ${chiffre(dmDuree(t.delai), 'Délai de réponse', 'En moyenne, jusqu’au premier suivi', 'horloge', t.delai !== null && t.delai > 24 * 3600e3 ? 'urgent' : 'bleu')}
+    </div>
+    <div class="carte dm-carte">
+      <div class="tb-tete"><h2>Par type de demande</h2></div>
+      ${t.recues ? `<div class="dm-table-zone"><table class="dm-table">
+        <thead><tr><th scope="col">Type</th><th scope="col">Reçues</th><th scope="col">Répondues</th><th scope="col">Gagnées</th>
+          <th scope="col">Perdues</th><th scope="col">Montant gagné</th><th scope="col">Délai moyen</th></tr></thead>
+        <tbody>${lignes}</tbody>
+        <tfoot><tr><th scope="row">Total</th><td>${t.recues}</td><td>${t.repondues}</td><td>${t.gagnees}</td><td>${t.perdues}</td>
+          <td>${t.ca ? dmF(t.ca) : '—'}</td><td>${dmDuree(t.delai)}</td></tr></tfoot>
+      </table></div>` : '<p class="tb-vide">Aucune demande arrivée ce mois-là.</p>'}
+    </div>
+    <div class="carte dm-carte">
+      <div class="tb-tete"><h2>Les six derniers mois</h2>
+        <span class="dm-legende"><i></i>reçues <i class="g"></i>gagnées</span></div>
+      <div class="dm-tendance">${tendance}</div>
+    </div>
+    <p class="aide">Une demande compte dans le mois où elle est arrivée, même si elle est gagnée plus tard.
+      Le montant est celui saisi par la réception quand elle passe une demande en « Gagnée ».</p>`;
+}
+
 function vueDemandes() {
   const tete = `<div class="entete"><div>
       <h1 class="t">Demandes</h1>
       <p class="sous">Tout ce que les clients ont demandé sur le site, et où vous en êtes.</p></div>
-      <button class="btn mince" data-dm-rafraichir>Actualiser</button></div>`;
+      <div class="tb-actions">
+        <div class="dm-bascule" role="tablist" aria-label="Affichage">
+          <button type="button" role="tab" aria-selected="${DM.vue === 'liste'}" class="${DM.vue === 'liste' ? 'on' : ''}" data-dm-vue="liste">Liste</button>
+          <button type="button" role="tab" aria-selected="${DM.vue === 'bilan'}" class="${DM.vue === 'bilan' ? 'on' : ''}" data-dm-vue="bilan">Bilan mensuel</button>
+        </div>
+        <button class="btn mince" data-dm-rafraichir>Actualiser</button></div></div>`;
   if (DM.liste === null) return tete + '<p class="aide">Chargement…</p>';
   const L = DM.liste;
   const avert = DM.erreur ? `<div class="alerte"><i>${ic('alerte')}</i><div><b>Demandes indisponibles</b>
@@ -224,6 +332,7 @@ function vueDemandes() {
     ? 'Aucune demande pour le moment. Chaque formulaire envoyé sur le site apparaîtra ici, avec sa référence.'
     : 'Rien dans cette liste.';
 
+  if (DM.vue === 'bilan') return tete + avert + vueBilan(L);
   return tete + avert + (L.length ? dmChiffres(L) : '')
     + `<div class="carte dm-carte">
       <div class="dm-filtres">
@@ -266,6 +375,10 @@ document.addEventListener('click', (e) => {
   const on = e.target.closest('[data-dm-onglet]');
   if (on) { DM.onglet = on.dataset.dmOnglet; DM.ouverte = null; rendre(); return; }
   if (e.target.closest('[data-dm-rafraichir]')) { DM.liste = null; rendre(); dmCharger(); return; }
+  const vu = e.target.closest('[data-dm-vue]');
+  if (vu) { DM.vue = vu.dataset.dmVue; DM.ouverte = null; rendre(); return; }
+  const mo = e.target.closest('[data-dm-mois]');
+  if (mo && !mo.disabled) { DM.mois = dmDecaler(DM.mois || dmMoisCourant(), Number(mo.dataset.dmMois)); rendre(); return; }
   const ouv = e.target.closest('[data-dm-ouvrir]');
   if (ouv) { DM.ouverte = DM.ouverte === ouv.dataset.dmOuvrir ? null : ouv.dataset.dmOuvrir; rendre(); return; }
   const moi = e.target.closest('[data-dm-moi]');

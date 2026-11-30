@@ -404,6 +404,9 @@ header.scrolled .brand small{opacity:0}
 /* Etats d'envoi des formulaires */
 .piege{position:absolute!important;left:-9999px!important;width:1px;height:1px;overflow:hidden}
 button[aria-busy="true"]{opacity:.62;cursor:progress}
+/* EVN.terminer masque les champs une fois la demande partie : [hidden] doit
+   l'emporter sur le display des grilles de formulaire. */
+form[hidden],form [hidden]{display:none!important}
 .secours{display:none;border:1px solid var(--bronze);background:rgba(185,138,80,.07);padding:24px 26px;margin-top:20px}
 .secours.on{display:block}
 .secours b{display:block;font-family:var(--f-display);font-size:1.2rem;color:var(--bronze-2);margin-bottom:8px}
