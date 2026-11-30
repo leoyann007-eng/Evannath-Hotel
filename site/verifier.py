@@ -576,6 +576,23 @@ def controler():
             pb.append((f, 'gestionnaire dans un attribut, refuse par la CSP : '
                        + attr.group(0)[:60]))
 
+    # L'administration : des scripts classiques qui partagent UNE portee.
+    # Deux « const » (ou « let », ou une fonction et une const) du meme nom
+    # au premier niveau font echouer le second fichier ENTIER, sans bruit
+    # pour l'utilisateur : « vignette », declare dans index.html et dans
+    # disponibilites.js, a ainsi empeche le calendrier de se charger.
+    noms = {}
+    sources = [('admin/index.html', '\n'.join(re.findall(r'<script>(.*?)</script>',
+                io.open('admin/index.html', encoding='utf-8').read(), re.S)))]
+    sources += [(f, io.open(f, encoding='utf-8').read()) for f in sorted(glob.glob('admin/*.js'))]
+    for f, texte in sources:
+        for n in re.findall(r'^(?:const|let|class|(?:async\s+)?function\*?)\s+([A-Za-z_$][\w$]*)', texte, re.M):
+            noms.setdefault(n, []).append(f)
+    for n, ou in sorted(noms.items()):
+        if len(ou) > 1:
+            pb.append((ou[1], 'administration : « %s » declare deux fois (%s) — le second '
+                       'script ne se charge pas' % (n, ', '.join(ou))))
+
     print('%d pages controlees' % len(pages))
     if pb:
         print('%d anomalie(s) :' % len(pb))

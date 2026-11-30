@@ -36,7 +36,7 @@ function peut(droit) {
 
 const ROLES_LOCAUX = {
   admin: { nom: 'Administrateur', resume: 'Tout, plus les comptes, les prix et les paramètres.' },
-  reception: { nom: 'Réception', resume: 'Disponibilités, réservations et chambres.' },
+  reception: { nom: 'Réception', resume: 'Demandes des clients, disponibilités, réservations et chambres.' },
   communication: { nom: 'Communication', resume: 'Événements, promotions, campagnes, recrutement, affiches et référencement.' },
   lecture: { nom: 'Lecture seule', resume: 'Consulte tout, ne modifie rien.' },
 };

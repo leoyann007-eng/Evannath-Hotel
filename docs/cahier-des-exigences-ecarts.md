@@ -22,7 +22,7 @@ Le cahier pose dix exigences non négociables (§ 31). Voici où en est le site 
 | 5 | Pages commerciales | 🟡 | Week-ends, séminaires, restaurant et expériences sont faits. **Il n'y a pas de page Événements privés** : mariages, baptêmes, anniversaires… |
 | 6 | Tracking | ❌ | Aucune mesure d'audience ni des clics. |
 | 7 | Un appel à l'action par page | ✅ | Chaque page a son bouton : réserver, devis, table, rendez-vous ou WhatsApp. |
-| 8 | CRM | ❌ | Les demandes partent par e-mail et ne sont gardées nulle part. Il n'y a ni suivi ni relance. |
+| 8 | CRM | 🟡 | Depuis le 30 novembre, chaque demande est gardée dans l'onglet **Demandes** (statut, responsable, notes, montant). Il manque les relances automatiques et le tableau de bord mensuel. |
 | 9 | Propriété Evannath | 🟡 🏨 | Le domaine est à l'hôtel (LWS). **Vercel, GitHub et la base sont encore sur des comptes personnels**, à transférer. |
 | 10 | Mesurer demandes, réservations et CA | ❌ | Il faut d'abord le tracking (6) et le CRM (8). |
 

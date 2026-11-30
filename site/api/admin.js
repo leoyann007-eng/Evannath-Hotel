@@ -28,6 +28,7 @@ const crypto = require('crypto');
 const tarif = require('./_tarif.js');
 const comptes = require('./_comptes.js');
 const magasin = require('./_magasin.js');
+const demandes = require('./_demandes.js');
 const quota = require('./_quota.js');
 const carnet = require('./_carnet.js');
 const seo = require('./_seo.js');
@@ -1760,6 +1761,24 @@ module.exports = async function handler(req, res) {
   }
   /* Le journal : les modifications (fichier de donnees) et les acces
      (fichier des comptes), fondus dans l'ordre, du plus recent au plus ancien. */
+  /* ── Les demandes des clients (onglet « Demandes ») ──────────────────
+     Le droit est deja verifie plus haut (comptes.droitRequis) : seuls
+     l'Administrateur et la Reception arrivent ici. */
+  if (action === 'demandes') {
+    const r = await demandes.lister();
+    if (!r.ok) return json(res, 503, { ok: false, message: r.message });
+    return json(res, 200, { ok: true, demandes: r.demandes, conservees: demandes.conservees() });
+  }
+  if (action === 'demande-maj') {
+    if (req.method !== 'POST') return json(res, 405, { ok: false });
+    const c = corpsDe(req);
+    const r = await demandes.modifier(String(c.id || '').slice(0, 20),
+      { statut: c.statut, responsable: c.responsable, montant: c.montant, note: c.note },
+      { nom: qui.nom || (qui.secours ? 'Accès de secours' : '') });
+    if (!r.ok) return json(res, r.code || 503, { ok: false, message: r.message });
+    return json(res, 200, { ok: true, demande: r.demande });
+  }
+
   if (action === 'journal') {
     const d = await lire();
     const tout = (d.journal || []).concat(await COMPTES.journal())
@@ -1813,6 +1832,9 @@ module.exports = async function handler(req, res) {
       /* Le crochet de deploiement du Referencement : regle ou non, jamais sa
          valeur. Sans lui, « Publier » attend le prochain deploiement. */
       seoCrochet: /^https:\/\/api\.vercel\.com\//.test(process.env.SEO_DEPLOY_HOOK || ''),
+      /* Les demandes qui attendent une reponse, pour le tableau de bord :
+         seulement aux profils qui les voient. */
+      demandes: comptes.peut(qui.role, 'demandes') ? await demandes.resume().catch(() => null) : null,
       /* Le bilan technique de Parametres : pour le developpeur seul (acces de
          secours). La direction n'en a pas l'usage, et un compte detourne
          n'a pas a apprendre ou et comment le site range ses donnees. */
