@@ -403,6 +403,9 @@ header.scrolled .brand small{opacity:0}
 /* Etats d'envoi des formulaires */
 .piege{position:absolute!important;left:-9999px!important;width:1px;height:1px;overflow:hidden}
 button[aria-busy="true"]{opacity:.62;cursor:progress}
+/* EVN.terminer masque les champs une fois la demande partie : [hidden] doit
+   l'emporter sur le display des grilles de formulaire. */
+form[hidden],form [hidden]{display:none!important}
 .secours{display:none;border:1px solid var(--bronze);background:rgba(185,138,80,.07);padding:24px 26px;margin-top:20px}
 .secours.on{display:block}
 .secours b{display:block;font-family:var(--f-display);font-size:1.2rem;color:var(--bronze-2);margin-bottom:8px}
@@ -1916,6 +1919,33 @@ var EVN = {
     return 'EVN-' + Date.now().toString(36).slice(-6).toUpperCase();
   },
 
+  /* La demande est partie : le formulaire ne doit plus avoir l'air d'attendre.
+     Le panneau « Terminons sur WhatsApp » restait ouvert, les champs restaient
+     remplis, et la confirmation s'affichait plus bas, souvent hors de vue :
+     au retour de WhatsApp, rien ne semblait avoir change, et le visiteur
+     pouvait renvoyer la meme demande.
+
+     On ferme donc le panneau, on vide le formulaire et on ne laisse voir que
+     la confirmation (l'encadre .sent), a sa place. Seulement quand la page
+     en a une : La table et le Spa remplacent deja leur formulaire, et le
+     tunnel de reservation passe a son etape de confirmation. */
+  terminer: function (o) {
+    if (o.secours) o.secours.classList.remove('on');
+    var ok = document.querySelector('.sent.on');
+    /* .form et non closest('form') : le bouton des forfaits est hors du
+       formulaire, rattache par form="rf". */
+    var b = o.bouton, f = b ? (b.form || (b.closest && b.closest('form'))) : null;
+    if (!ok || !f) return;
+    try { f.reset(); } catch (e) { /* rien */ }
+    if (f.contains(ok)) {
+      [].forEach.call(f.children, function (c) { if (c !== ok && !c.contains(ok)) c.hidden = true; });
+    } else {
+      f.hidden = true;
+    }
+    if (!f.contains(b)) b.style.display = 'none';
+    ok.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  },
+
   /* o : {bouton, secours, erreur, resume} */
   envoyer: function (type, donnees, o, alors) {
     var b = o.bouton, libelle = b ? b.textContent : '';
@@ -1995,7 +2025,7 @@ var EVN = {
       a.href = url;
       a.addEventListener('click', function () {
         /* Le temps que l'onglet ou l'application prenne la main. */
-        setTimeout(function () { alors({ ok: true, reference: ref }); }, 500);
+        setTimeout(function () { alors({ ok: true, reference: ref }); EVN.terminer(o); }, 500);
       }, { once: true });
       o.secours.classList.add('on');
       o.secours.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -2006,7 +2036,7 @@ var EVN = {
 
     var fini = function (etat, reponse) {
       if (b) { b.removeAttribute('aria-busy'); b.disabled = false; b.textContent = libelle; }
-      if (etat === 'ok') { alors(reponse); return; }
+      if (etat === 'ok') { alors(reponse); EVN.terminer(o); return; }
       if (etat === 'champs') {
         if (o.erreur) { o.erreur.textContent = reponse.message; o.erreur.classList.add('on'); }
         if (o.marquer) o.marquer(reponse.champs || []);
