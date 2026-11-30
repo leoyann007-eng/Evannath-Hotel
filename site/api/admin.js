@@ -29,6 +29,7 @@ const tarif = require('./_tarif.js');
 const comptes = require('./_comptes.js');
 const magasin = require('./_magasin.js');
 const demandes = require('./_demandes.js');
+const relances = require('./_relances.js');
 const quota = require('./_quota.js');
 const carnet = require('./_carnet.js');
 const seo = require('./_seo.js');
@@ -1767,16 +1768,29 @@ module.exports = async function handler(req, res) {
   if (action === 'demandes') {
     const r = await demandes.lister();
     if (!r.ok) return json(res, 503, { ok: false, message: r.message });
-    return json(res, 200, { ok: true, demandes: r.demandes, conservees: demandes.conservees() });
+    const maintenant = new Date();
+    return json(res, 200, { ok: true, conservees: demandes.conservees(), relances: relances.etat(),
+      demandes: r.demandes.map((x) => ({ ...x, prochaine: demandes.prochaine(x, maintenant) })) });
+  }
+  /* Le texte d'une relance, tel que le client le recevra : pour le relire
+     et le faire valider avant de brancher l'envoi. */
+  if (action === 'relance-apercu') {
+    const id = String(req.query.id || '').slice(0, 20), etape = String(req.query.etape || '');
+    if (!['j1', 'j3', 'j7'].includes(etape)) return json(res, 422, { ok: false });
+    const l = await demandes.lister();
+    const x = l.ok && l.demandes.find((y) => y.id === id);
+    if (!x || !(x.donnees && x.donnees.email)) return json(res, 404, { ok: false });
+    const m = relances.message(x, etape);
+    return json(res, 200, { ok: true, objet: m.objet, a: m.a, paragraphes: m.paragraphes });
   }
   if (action === 'demande-maj') {
     if (req.method !== 'POST') return json(res, 405, { ok: false });
     const c = corpsDe(req);
     const r = await demandes.modifier(String(c.id || '').slice(0, 20),
-      { statut: c.statut, responsable: c.responsable, montant: c.montant, note: c.note },
+      { statut: c.statut, responsable: c.responsable, montant: c.montant, note: c.note, relancer: c.relancer },
       { nom: qui.nom || (qui.secours ? 'Accès de secours' : '') });
     if (!r.ok) return json(res, r.code || 503, { ok: false, message: r.message });
-    return json(res, 200, { ok: true, demande: r.demande });
+    return json(res, 200, { ok: true, demande: { ...r.demande, prochaine: demandes.prochaine(r.demande) } });
   }
 
   if (action === 'journal') {

@@ -1576,6 +1576,46 @@ temps nous les conservons ») : c'est `DUREE_MOIS` dans `_demandes.js`.
 Tests : `node tests/demandes.test.mjs` (32 vérifications : enregistrement,
 doublon, robot, droits par profil, suivi, effacement).
 
+### Les relances automatiques (J1, J3, J7)
+
+Préparées le 30 novembre 2026 ; **elles ne partent qu'une fois l'envoi
+d'e-mails branché.** Une tâche quotidienne (`/api/relances`, section `crons`
+de `vercel.json`, vers 8 h, heure d'Abidjan) fait deux choses :
+
+| À qui | Quand | Quoi |
+|---|---|---|
+| **Le client** | demande « Répondue » ou « Devis envoyé », sans décision, avec une adresse e-mail | **J1** : a-t-il tout ce qu'il lui faut ? **J3** : le projet tient-il toujours ? **J7** : dernier message, l'hôtel peut adapter sa proposition. Puis plus rien. |
+| **La réception** (`MAIL_DEST`) | des demandes « Nouvelles » attendent depuis plus de 24 h | un seul e-mail, la liste des demandes à traiter |
+
+Les jours se comptent **depuis le dernier changement de statut** : un devis
+envoyé fait repartir de J1. Une seule relance par passage : après trois
+jours sans tâche, seule J3 part, pas J1 et J3 d'un coup. Jamais une demande
+nouvelle (c'est l'hôtel qui doit, pas le client), gagnée ou perdue. Chaque
+demande a une case **« Relancer ce client automatiquement »** ; le client
+qui répond « stop » se décoche à la main.
+
+Une relance n'est notée qu'**après** un envoi réussi : sans Resend, ou si
+Resend refuse, elle repart au passage suivant. Chaque relance partie laisse
+une ligne dans l'historique de la demande.
+
+**Ce que les relances ne disent pas** : ni prix, ni remise, ni
+disponibilité — rien que l'hôtel n'a écrit lui-même. **Leurs textes sont à
+faire valider par la direction** : l'onglet Demandes les montre tels que le
+client les recevra (« Voir l'e-mail : J1 · J3 · J7 »). Ils vivent dans
+`site/api/_relances.js` (`TEXTES`), en français et en anglais.
+
+**Pour les activer**, dans Vercel :
+
+| Variable | |
+|---|---|
+| `RESEND_API_KEY`, `MAIL_EXP` | l'envoi d'e-mails (voir « Formulaires ») — attend le domaine de l'hôtel |
+| `MAIL_DEST` | l'adresse de la réception : le résumé du matin, et la réponse aux relances |
+| `CRON_SECRET` | une chaîne au hasard (`node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"`). Vercel la joint à l'appel de la tâche ; sans elle, la tâche refuse de tourner. |
+
+Tant qu'il manque l'une d'elles, l'onglet Demandes l'annonce et rien ne part.
+
+Tests : `node tests/relances.test.mjs` (31 vérifications).
+
 ## Paiement en ligne (lomi)
 
 Le montant est **recalculé par le serveur** (`api/_tarif.js`) : rien ne vient

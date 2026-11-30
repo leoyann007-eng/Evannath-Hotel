@@ -105,7 +105,8 @@ async function enregistrer({ type, donnees, ref, canal, page, langue }, maintena
     d.demandes.push({
       id, type, cree: quand, maj: quand,
       canal: CANAUX.includes(canal) ? canal : 'email',
-      statut: 'nouvelle', responsable: '', montant: null, repondue: null,
+      statut: 'nouvelle', statutDepuis: quand, responsable: '', montant: null, repondue: null,
+      relances: {}, relancer: true,
       page: propre(page, 120), langue: langue === 'en' ? 'en' : 'fr',
       donnees, fil: [],
     });
@@ -161,6 +162,10 @@ async function modifier(id, changements, qui, maintenant = new Date()) {
     if (c.statut !== undefined && c.statut !== x.statut) {
       fil.push('Statut : ' + LIBELLES[x.statut] + ' → ' + LIBELLES[c.statut]);
       x.statut = c.statut;
+      /* Les relances comptent leurs jours a partir d'ICI : un devis envoye
+         aujourd'hui repart de J1, meme si la demande avait deja ete relancee
+         quand elle n'etait que « repondue ». */
+      x.statutDepuis = quand;
       // Le premier pas hors de « nouvelle » : c'est le delai de reponse.
       if (!x.repondue && c.statut !== 'nouvelle') x.repondue = quand;
     }
@@ -179,6 +184,13 @@ async function modifier(id, changements, qui, maintenant = new Date()) {
         x.montant = m;
       }
     }
+    if (c.relancer !== undefined) {
+      const r = c.relancer !== false && c.relancer !== 'non';
+      if (r !== (x.relancer !== false)) {
+        fil.push(r ? 'Relances automatiques réactivées' : 'Relances automatiques arrêtées pour ce client');
+        x.relancer = r;
+      }
+    }
     if (note) fil.push(note);
     if (!fil.length) return { annuler: { inchange: true, demande: x } };
     x.fil = (x.fil || []).concat(fil.map((t, i) => ({ t: quand, n: auteur, x: t,
@@ -192,5 +204,86 @@ async function modifier(id, changements, qui, maintenant = new Date()) {
   return { ok: true, demande: v.demande };
 }
 
+/* ── Les relances automatiques (voir api/_relances.js) ────────────────────
+   Qui relancer : le CLIENT, quand l'hotel lui a repondu (« repondue ») ou
+   envoye un devis (« devis ») et qu'il ne s'est pas encore decide. Jamais
+   une demande « nouvelle » : c'est l'hotel qui doit, pas le client — c'est
+   la reception qu'on previent alors (resume du matin). Jamais une demande
+   gagnee ou perdue, ni un client sans e-mail, ni un client pour qui la
+   reception a coche « ne pas relancer ».
+
+   Quand : J1, J3, J7, comptes depuis le dernier changement de statut. Une
+   seule relance par passage : si la tache n'a pas tourne pendant trois
+   jours, on n'envoie pas J1 et J3 d'un coup, seulement la plus avancee. */
+const ETAPES = [['j7', 7], ['j3', 3], ['j1', 1]];
+const ATTENTE_CLIENT = ['repondue', 'devis'];
+const JOUR = 24 * 3600_000;
+
+/** Depuis quand la demande est dans son statut actuel. */
+const depuisDe = (x) => x.statutDepuis || x.repondue || x.cree;
+
+/** L'etape a envoyer maintenant pour cette demande, ou null. */
+function etapeDue(x, maintenant) {
+  if (!ATTENTE_CLIENT.includes(x.statut) || x.relancer === false) return null;
+  if (!(x.donnees && x.donnees.email)) return null;
+  const base = depuisDe(x);
+  const r = x.relances && x.relances.base === base ? x.relances : {};
+  const jours = (maintenant.getTime() - new Date(base).getTime()) / JOUR;
+  for (const [etape, n] of ETAPES) {
+    if (jours >= n) return r[etape] ? null : etape;
+  }
+  return null;
+}
+
+/** La prochaine relance prevue, pour l'affichage : { etape, le } ou null. */
+function prochaine(x, maintenant = new Date()) {
+  if (!ATTENTE_CLIENT.includes(x.statut) || x.relancer === false || !(x.donnees && x.donnees.email)) return null;
+  const base = depuisDe(x);
+  const r = x.relances && x.relances.base === base ? x.relances : {};
+  const due = etapeDue(x, maintenant);
+  if (due) return { etape: due, le: maintenant.toISOString() };
+  /* La plus avancee deja partie : les etapes d'avant sont sautees. */
+  const faite = Math.max(0, ...ETAPES.filter(([e]) => r[e]).map(([, n]) => n));
+  const suivante = ETAPES.slice().reverse().find(([, n]) => n > faite);
+  if (!suivante) return null;
+  return { etape: suivante[0], le: new Date(new Date(base).getTime() + suivante[1] * JOUR).toISOString() };
+}
+
+/** Les demandes a relancer aujourd'hui : [{ demande, etape }]. */
+async function aRelancer(maintenant = new Date()) {
+  const l = await lister();
+  if (!l.ok) return { ok: false, message: l.message };
+  return { ok: true, liste: l.demandes.map((x) => ({ demande: x, etape: etapeDue(x, maintenant) }))
+    .filter((y) => y.etape) };
+}
+
+/** Les demandes qui attendent une reponse de l'hotel depuis plus de 24 h. */
+async function sansReponse(maintenant = new Date()) {
+  const l = await lister();
+  if (!l.ok) return [];
+  const hier = new Date(maintenant.getTime() - JOUR).toISOString();
+  return l.demandes.filter((x) => x.statut === 'nouvelle' && x.cree < hier)
+    .sort((a, b) => String(a.cree).localeCompare(String(b.cree)));
+}
+
+/** Noter qu'une relance est partie. Elle n'est notee QU'APRES l'envoi : un
+ *  e-mail refuse sera retente au passage suivant. */
+async function marquerRelance(id, etape, maintenant = new Date()) {
+  const quand = maintenant.toISOString();
+  const r = await doc().modifier((d) => {
+    const x = (d.demandes || []).find((y) => y.id === id);
+    if (!x) return { annuler: false };
+    const base = depuisDe(x);
+    if (!x.relances || x.relances.base !== base) x.relances = { base };
+    if (x.relances[etape]) return { annuler: false };
+    x.relances[etape] = quand;
+    x.fil = (x.fil || []).concat([{ t: quand, n: 'Relance automatique',
+      x: 'Relance ' + etape.toUpperCase() + ' envoyée au client par e-mail' }]).slice(-FIL_MAX);
+    x.maj = quand;
+    return true;
+  });
+  return r.ok && r.valeur === true;
+}
+
 module.exports = { enregistrer, lister, resume, modifier, conservees, STATUTS, LIBELLES, TYPES,
-  _reinitialiser };
+  etapeDue, prochaine, aRelancer, sansReponse, marquerRelance, _reinitialiser };

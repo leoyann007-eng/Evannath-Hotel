@@ -25,6 +25,8 @@ const DM = {
   ouverte: null,        // l'id de la demande dépliée
   envoi: false,
   vue: 'liste',         // liste | bilan
+  relances: null,       // { actives, manque: ['envoi', 'tache', 'base'] }
+  apercu: null,         // { id, etape, objet, a, paragraphes } : l'e-mail de relance affiché
   mois: null,           // le mois du bilan : 'AAAA-MM' (null : le mois en cours)
 };
 
@@ -134,6 +136,36 @@ function dmChiffres(L) {
   </div>`;
 }
 
+/* Les relances automatiques du client (api/_relances.js) : où elles en sont. */
+const DM_ETAPES = { j1: 'J1', j3: 'J3', j7: 'J7' };
+const dmJour = (iso) => new Date(iso).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+function dmRelances(x) {
+  const d = x.donnees || {};
+  let txt;
+  if (!d.email) txt = 'Pas d’adresse e-mail : pas de relance automatique.';
+  else if (x.statut === 'nouvelle') txt = 'Les relances au client commencent quand vous passez la demande en « Répondue » ou « Devis envoyé ».';
+  else if (x.statut === 'gagnee' || x.statut === 'perdue') txt = 'Demande tranchée : plus de relance.';
+  else if (x.relancer === false) txt = 'Relances arrêtées pour ce client.';
+  else if (x.prochaine) {
+    const auj = new Date(x.prochaine.le) <= new Date();
+    txt = 'Prochaine relance : <b>' + DM_ETAPES[x.prochaine.etape] + '</b> ' + (auj ? 'au prochain passage du matin' : 'le ' + dmJour(x.prochaine.le))
+      + (DM.relances && !DM.relances.actives ? ' <em>(si l’envoi est branché d’ici là)</em>' : '') + '.';
+  } else txt = 'Les trois relances sont parties.';
+  const base = x.statutDepuis || x.repondue || x.cree;
+  const parties = x.relances && x.relances.base === base
+    ? Object.keys(DM_ETAPES).filter((e) => x.relances[e]).map((e) => DM_ETAPES[e] + ' le ' + dmJour(x.relances[e])) : [];
+  const ap = DM.apercu && DM.apercu.id === x.id ? DM.apercu : null;
+  const peutVoir = d.email && !['gagnee', 'perdue'].includes(x.statut);
+  return `<div class="dm-relances"><div class="dm-rel-tete">${ic('horloge')}<div>
+      <p>${txt}${parties.length ? '<br><small>Déjà envoyées : ' + ech(parties.join(', ')) + '</small>' : ''}</p>
+      ${peutVoir ? `<p class="dm-rel-voir">Voir l’e-mail : ${Object.entries(DM_ETAPES).map(([e, l]) =>
+        `<button type="button" data-dm-apercu="${e}" data-dm-id="${ech(x.id)}" class="${ap && ap.etape === e ? 'on' : ''}">${l}</button>`).join('')}</p>` : ''}
+    </div></div>
+    ${ap ? `<div class="dm-apercu"><p class="dm-ap-objet"><span>À</span> ${ech(ap.a)}<br><span>Objet</span> <b>${ech(ap.objet)}</b></p>
+      ${ap.paragraphes.map((p) => '<p>' + ech(p) + '</p>').join('')}</div>` : ''}
+  </div>`;
+}
+
 function dmFiche(x) {
   const d = x.donnees || {};
   const lignes = Object.keys(DM_CHAMPS).filter((k) => d[k])
@@ -158,6 +190,7 @@ function dmFiche(x) {
     <p class="dm-origine">Référence <b>${ech(x.id)}</b> · ${ech(DM_CANAUX[x.canal] || '')}
       · ${ech(new Date(x.cree).toLocaleString('fr-FR', { dateStyle: 'long', timeStyle: 'short' }))}
       ${x.langue === 'en' ? ' · <b>client anglophone</b>' : ''}</p>
+    ${dmRelances(x)}
     <form class="dm-suivi" data-dm-form="${ech(x.id)}">
       <div class="dm-trio">
         <div class="champ"><label for="dm-st">Où en est-on ?</label>
@@ -168,6 +201,8 @@ function dmFiche(x) {
         <div class="champ dm-montant" ${x.statut === 'gagnee' ? '' : 'hidden'}><label for="dm-mt">Montant (F CFA)</label>
           <input id="dm-mt" name="montant" inputmode="numeric" value="${x.montant == null ? '' : x.montant}" placeholder="ex. 220000"></div>
       </div>
+      ${d.email ? `<label class="dm-case"><input type="checkbox" name="relancer" ${x.relancer === false ? '' : 'checked'}>
+        Relancer ce client automatiquement par e-mail (J1, J3, J7)</label>` : ''}
       <div class="champ"><label for="dm-note">Ajouter une note</label>
         <textarea id="dm-note" name="note" maxlength="1000" placeholder="Rappelée à 15 h, attend le devis du traiteur…"></textarea></div>
       <div class="dm-actions"><button class="btn plein"${DM.envoi ? ' disabled' : ''}>${ic('check')} Enregistrer</button>
@@ -333,7 +368,13 @@ function vueDemandes() {
     : 'Rien dans cette liste.';
 
   if (DM.vue === 'bilan') return tete + avert + vueBilan(L);
-  return tete + avert + (L.length ? dmChiffres(L) : '')
+  const manque = { envoi: 'l’envoi d’e-mails (Resend, qui attend le domaine de l’hôtel)',
+    tache: 'la tâche du matin (CRON_SECRET dans Vercel)', base: 'la base de données' };
+  const rel = DM.relances && !DM.relances.actives && DM.conservees
+    ? `<div class="alerte or"><i>${ic('horloge')}</i><div><b>Relances automatiques prêtes, pas encore actives</b>
+      <span>Il manque ${DM.relances.manque.map((k) => manque[k] || k).join(' et ')}. D’ici là, aucun e-mail ne part :
+      ouvrez une demande pour voir les relances prévues et relire leur texte.</span></div></div>` : '';
+  return tete + avert + rel + (L.length ? dmChiffres(L) : '')
     + `<div class="carte dm-carte">
       <div class="dm-filtres">
         <div class="dm-onglets" role="tablist" aria-label="Où en sont les demandes">${onglets}</div>
@@ -353,6 +394,7 @@ async function dmCharger() {
   DM.enCours = false;
   DM.liste = r.ok ? r.demandes : (DM.liste || []);
   DM.conservees = r.ok ? r.conservees !== false : DM.conservees;
+  DM.relances = r.ok ? r.relances || null : DM.relances;
   DM.erreur = r.ok ? '' : (r.message || 'La liste des demandes n’a pas pu être lue.');
   if (VUE === 'demandes') rendre();
 }
@@ -375,6 +417,16 @@ document.addEventListener('click', (e) => {
   const on = e.target.closest('[data-dm-onglet]');
   if (on) { DM.onglet = on.dataset.dmOnglet; DM.ouverte = null; rendre(); return; }
   if (e.target.closest('[data-dm-rafraichir]')) { DM.liste = null; rendre(); dmCharger(); return; }
+  const ap = e.target.closest('[data-dm-apercu]');
+  if (ap) {
+    const id = ap.dataset.dmId, etape = ap.dataset.dmApercu;
+    if (DM.apercu && DM.apercu.id === id && DM.apercu.etape === etape) { DM.apercu = null; rendre(); return; }
+    appel('relance-apercu&id=' + encodeURIComponent(id) + '&etape=' + etape).then((r) => {
+      DM.apercu = r.ok ? { id, etape, objet: r.objet, a: r.a, paragraphes: r.paragraphes } : null;
+      if (VUE === 'demandes') rendre();
+    }).catch(() => {});
+    return;
+  }
   const vu = e.target.closest('[data-dm-vue]');
   if (vu) { DM.vue = vu.dataset.dmVue; DM.ouverte = null; rendre(); return; }
   const mo = e.target.closest('[data-dm-mois]');
@@ -410,6 +462,7 @@ document.addEventListener('submit', async (e) => {
   if (DM.envoi) return;
   const id = f.dataset.dmForm;
   const corps = { id, statut: f.statut.value, responsable: f.responsable.value, note: f.note.value };
+  if (f.relancer) corps.relancer = f.relancer.checked;
   if (f.statut.value === 'gagnee') corps.montant = f.montant.value;
   DM.envoi = true;
   const r = await appel('demande-maj', corps).catch(() => ({}));
