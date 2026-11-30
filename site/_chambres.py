@@ -60,7 +60,6 @@ CHAMBRES = [
    photos=[('r-dsup6','Le lit à baldaquin et sa moustiquaire, devant les rideaux à motifs','Le baldaquin'),
            ('gal-ch-salon','Coin salon','Le salon'),
            ('r-wax','La paillote et la lagune, vues de la chambre','La vue'),
-           ('hero-chambre-wax','Le lit de la Deluxe Supérieure et ses textiles wax','Le lit'),
            ('r-dsup1','La piscine et le jacuzzi vus du balcon de la Deluxe Supérieure','Le balcon'),
            ('r-dsup2','La table en bois de la salle à manger privative','La salle à manger'),
            ('r-dsup7','Serviettes roulées posées sur le lit','Le linge'),
