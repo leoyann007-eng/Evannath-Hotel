@@ -1616,6 +1616,23 @@ Tant qu'il manque l'une d'elles, l'onglet Demandes l'annonce et rien ne part.
 
 Tests : `node tests/relances.test.mjs` (31 vérifications).
 
+## La mesure d'audience (Vercel Web Analytics)
+
+Chaque page publique charge `/_vercel/insights/script.js` (voir `MESURE_JS`
+dans `site/_chrome.py` ; `MESURE_AUDIENCE = False` la retire partout). Elle ne
+pose aucun cookie et ne garde aucune donnée identifiante : pas de bandeau de
+consentement à afficher. Les mentions légales le disent (section 4).
+
+**À activer une fois** : Vercel → projet `evannathhotel` → onglet *Analytics*
+→ *Enable*. Tant que ce n'est pas fait, le script répond 404 et rien n'est
+compté (le site fonctionne normalement).
+
+On y lit les visites, les pages vues, les sources (Google, Facebook…), les
+pays et les appareils. Le site envoie aussi quatre événements de
+conversion — `WhatsApp`, `Telephone`, `E-mail` (clic sur un lien) et
+`Demande` (un formulaire envoyé, avec son type) — qui ne s'affichent que si
+l'offre Vercel du projet comprend les événements personnalisés.
+
 ## Paiement en ligne (lomi)
 
 Le montant est **recalculé par le serveur** (`api/_tarif.js`) : rien ne vient

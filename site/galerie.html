@@ -25,6 +25,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Karla:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};
+document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");if(!a)return;var h=a.getAttribute("href")||"",n=/^https:\/\/wa\.me\//.test(h)?"WhatsApp":/^tel:/.test(h)?"Telephone":/^mailto:/.test(h)?"E-mail":"";if(n)window.va("event",{name:n,data:{page:location.pathname}})},true)</script>
+<script defer src="/_vercel/insights/script.js"></script>
 <style>
 html.intro::after{content:"";position:fixed;inset:0;z-index:1000;background:var(--bark);animation:intro-secours 0s linear 3s forwards}
 @keyframes intro-secours{to{visibility:hidden}}
@@ -403,6 +406,9 @@ header.scrolled .brand small{opacity:0}
 /* Etats d'envoi des formulaires */
 .piege{position:absolute!important;left:-9999px!important;width:1px;height:1px;overflow:hidden}
 button[aria-busy="true"]{opacity:.62;cursor:progress}
+/* EVN.terminer masque les champs une fois la demande partie : [hidden] doit
+   l'emporter sur le display des grilles de formulaire. */
+form[hidden],form [hidden]{display:none!important}
 .secours{display:none;border:1px solid var(--bronze);background:rgba(185,138,80,.07);padding:24px 26px;margin-top:20px}
 .secours.on{display:block}
 .secours b{display:block;font-family:var(--f-display);font-size:1.2rem;color:var(--bronze-2);margin-bottom:8px}

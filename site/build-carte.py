@@ -9,7 +9,7 @@ import io
 import re
 import _schema
 from _carte_en import Cles
-from _chrome import responsive, dimensionner, versionner, secours, liens_nav, EN_NAV, EN_SECOURS, CONF_TITRE, CONF_GESTE, CONF_VERBE, WA, WA_TEXTE, MAIL, ENVOI_JS, NAV_JS, TOKENS, HEAD_CSS, FOOTER_CSS, LANG_JS, medaillon, INTRO, WA_BOUTON, ROBOTS_META, SITE
+from _chrome import mesurer, responsive, dimensionner, versionner, secours, liens_nav, EN_NAV, EN_SECOURS, CONF_TITRE, CONF_GESTE, CONF_VERBE, WA, WA_TEXTE, MAIL, ENVOI_JS, NAV_JS, TOKENS, HEAD_CSS, FOOTER_CSS, LANG_JS, medaillon, INTRO, WA_BOUTON, ROBOTS_META, SITE
 
 CUISINE = [
  ("Nos entrées", [
@@ -292,14 +292,14 @@ HTML = (HTML.replace('{{EN_MENU}}', CLES_CARTE.dictionnaire())
       _schema.hotel(),
       _schema.fil([('Accueil','index'),('La table',None)]))))
 # En dernier : le JSON-LD injecte plus haut porte lui aussi l'adresse.
-io.open('carte.html','w',encoding='utf-8').write(
+io.open('carte.html','w',encoding='utf-8').write(mesurer(
     versionner(responsive(dimensionner(HTML), hero='gal-lag-nuit',
                           # La bande des lanternes (20) est pleine largeur : declaree a
                           # 700 px — sa taille dans le tiroir — elle recevait la
                           # version de 1024 px etiree sur 1 440, floue. Sous 900 px
                           # la bande devient presque carree et la photo, cadree par
                           # la hauteur, deborde : 1,17 fois l'ecran a 768, 1,4 a 390.
-                          sizes={'gal-art-lanterne': '(max-width:900px) 140vw, 100vw'})).replace('{{MAIL}}', MAIL))
+                          sizes={'gal-art-lanterne': '(max-width:900px) 140vw, 100vw'})).replace('{{MAIL}}', MAIL)))
 print('carte.html :', total, 'articles')
 
 CLES_SPA = Cles('ms')
@@ -313,6 +313,6 @@ SPAH = (SPAH.replace('{{EN_MENU}}', CLES_SPA.dictionnaire()).replace('{{WA_BOUTO
                       'spa', image='gal-spa-couchant'),
       _schema.hotel(),
       _schema.fil([('Accueil','index'),('Le spa',None)]))))
-io.open('spa.html','w',encoding='utf-8').write(
-    versionner(responsive(dimensionner(SPAH), hero='gal-spa-couchant')).replace('{{MAIL}}', MAIL))
+io.open('spa.html','w',encoding='utf-8').write(mesurer(
+    versionner(responsive(dimensionner(SPAH), hero='gal-spa-couchant')).replace('{{MAIL}}', MAIL)))
 print('spa.html   :', total_spa, 'soins')
