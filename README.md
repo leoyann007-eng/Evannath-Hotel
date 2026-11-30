@@ -1532,6 +1532,50 @@ avoir confirmé. Les libellés le disent — « Envoyer ma demande ».
 chez **lomi** (Wave, MTN Mobile Money, carte). Voir « Paiement en ligne »
 ci-dessous.
 
+## Les demandes des clients (onglet « Demandes »)
+
+Ajouté le 30 novembre 2026. Jusque-là, une demande partait sur WhatsApp ou
+par e-mail **et n'était gardée nulle part** : personne ne pouvait savoir
+qu'un devis attendait depuis deux jours, ni combien de demandes le site
+apportait.
+
+**Chaque formulaire** — chambre, séminaire, événement privé, forfait, table,
+spa, contact — laisse désormais une ligne dans l'onglet **Demandes** de
+l'administration, avec **la même référence** que celle que le client a dans
+son WhatsApp ou son e-mail :
+
+| Voie | Ce qui se passe |
+|---|---|
+| `ENVOI_WHATSAPP = True` (aujourd'hui) | Le formulaire prévient `/api/envoyer` en mode `consigner` (sans attendre, `keepalive`), puis ouvre WhatsApp comme avant. Un échec ne bloque rien. |
+| Envoi par e-mail | La demande est gardée après la tentative d'envoi ; si l'e-mail n'est pas parti, elle est marquée « e-mail non parti : le client a été orienté vers WhatsApp ». |
+
+Les mêmes contrôles qu'à l'envoi s'appliquent : champs obligatoires, piège à
+robots, débit. Une demande renvoyée deux fois (double clic) n'est gardée
+qu'une fois.
+
+**La réception la fait avancer** : *nouvelle → répondue → devis envoyé →
+gagnée ou perdue*, avec la personne qui s'en occupe, un montant quand elle
+est gagnée, et des notes. Chaque changement laisse une ligne datée et signée
+dans l'historique de la demande. Des boutons ouvrent WhatsApp (message
+prérempli avec la référence), l'appel ou l'e-mail. Le tableau de bord
+annonce les demandes sans réponse, en ambre au-delà de 24 heures.
+
+**Qui y a accès** : l'Administrateur et la Réception (droit `demandes`).
+Les demandes portent noms et téléphones : la Communication et la Lecture
+seule reçoivent 403, même en lecture.
+
+**Où elles vivent** : un document à part (`demandes`, `site/api/_demandes.js`),
+jamais dans `donnees` que relit chaque visiteur. **Seulement dans la base
+Postgres** : le magasin Blob est public, on n'y écrit jamais de données
+personnelles. Sans base, elles restent en mémoire et l'écran le dit.
+
+**Combien de temps** : 24 mois, puis elles s'effacent d'elles-mêmes ; 5 000
+au plus. La durée est à confirmer par l'hôtel (mentions légales, « Combien de
+temps nous les conservons ») : c'est `DUREE_MOIS` dans `_demandes.js`.
+
+Tests : `node tests/demandes.test.mjs` (32 vérifications : enregistrement,
+doublon, robot, droits par profil, suivi, effacement).
+
 ## Paiement en ligne (lomi)
 
 Le montant est **recalculé par le serveur** (`api/_tarif.js`) : rien ne vient

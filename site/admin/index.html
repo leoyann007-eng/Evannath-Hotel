@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="/admin/chambres.css">
 <link rel="stylesheet" href="/admin/comptes.css">
 <link rel="stylesheet" href="/admin/referencement.css">
+<link rel="stylesheet" href="/admin/demandes.css">
 <script src="/admin/icones.js"></script>
 <style>
 /* Les polices de la marque, hebergees par le site : l'administration ne
@@ -721,6 +722,7 @@ details.plus summary::marker{color:var(--bronze)}
     <nav id="menu">
       <button data-v="bord" class="on" title="Tableau de bord"><i data-ic="bord"></i><span>Tableau de bord</span></button>
       <h2>Gestion</h2>
+      <button data-v="demandes" title="Demandes"><i data-ic="mail"></i><span>Demandes</span></button>
       <button data-v="disponibilites" title="Disponibilités"><i data-ic="cal"></i><span>Disponibilités</span></button>
       <button data-v="chambres" title="Chambres"><i data-ic="lit"></i><span>Chambres</span></button>
       <button data-v="evenements" title="Événements"><i data-ic="ticket"></i><span>Événements</span></button>
@@ -793,7 +795,11 @@ const $ = (s, r) => (r || document).querySelector(s);
 const srcImage = (v) => (/^https?:/.test(v || '') ? v : '/img/opt/' + v + '.jpg');
 /* La vignette d'une photo du site (320 px, build-images.py) : pour les
    grilles de choix et la Galerie, ou l'original pesait dix fois plus. */
-const vignette = (n) => '/img/opt/' + n + '-v.jpg';
+/* « vignetteUrl » et non « vignette » : disponibilites.js declare deja un
+   « vignette » (la pastille d'une categorie). Deux const du meme nom dans
+   des scripts classiques font echouer le second fichier ENTIER : le
+   calendrier ne se chargeait plus. */
+const vignetteUrl = (n) => '/img/opt/' + n + '-v.jpg';
 const ech = (s) => String(s == null ? '' : s)
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -1003,6 +1009,8 @@ async function charger() {
   /* Le referencement : reglages, redirections, publications (referencement.js). */
   ETAT.seo = (tout.donnees && tout.donnees.seo) || {};
   ETAT.seoCrochet = etat.seoCrochet;
+  /* Combien de demandes de clients attendent (null si le profil ne les voit pas). */
+  ETAT.demandes = etat.demandes || null;
   /* Les chambres PHYSIQUES et les nuits fermees. */
   ETAT.chambres = (tout.donnees && tout.donnees.chambres) || [];
   ETAT.annoncees = (hotel && hotel.chambres_annoncees) || 0;
@@ -1461,7 +1469,7 @@ function formulaireArticle() {
     </div>
     <div class="grille-img" id="imgs" hidden>
       ${ETAT.images.map((n) => `<button type="button" data-img="${ech(n)}"
-        class="${img === n ? 'on' : ''}"><img src="${vignette(ech(n))}" alt=""
+        class="${img === n ? 'on' : ''}"><img src="${vignetteUrl(ech(n))}" alt=""
         loading="lazy"></button>`).join('')}
     </div>
     <div class="champ" style="margin-top:14px"><label for="f-a-alt">Description de la photo</label>
@@ -2050,7 +2058,7 @@ function pas1(e) {
     </div>
     <div class="grille-img" id="imgs" hidden>
       ${ETAT.images.map((n) => `<button type="button" data-img="${ech(n)}"
-        class="${e.fond === n ? 'on' : ''}"><img src="${vignette(ech(n))}" alt=""
+        class="${e.fond === n ? 'on' : ''}"><img src="${vignetteUrl(ech(n))}" alt=""
         loading="lazy"></button>`).join('')}
     </div>`;
 }
@@ -2131,7 +2139,7 @@ function camp1(e) {
     </div>
     <div class="grille-img" id="imgs" hidden>
       ${ETAT.images.map((n) => `<button type="button" data-img="${ech(n)}"
-        class="${e.visuel === n ? 'on' : ''}"><img src="${vignette(ech(n))}"
+        class="${e.visuel === n ? 'on' : ''}"><img src="${vignetteUrl(ech(n))}"
         alt="" loading="lazy"></button>`).join('')}
     </div>`;
 }
@@ -2173,7 +2181,7 @@ function camp2(e) {
       </div>`}
     <div class="grille-img" id="imgs" ${PHOTO_POUR === null ? 'hidden' : ''}>
       ${ETAT.images.map((n) => `<button type="button" data-img="${ech(n)}"
-        ><img src="${vignette(ech(n))}" alt="" loading="lazy"></button>`).join('')}
+        ><img src="${vignetteUrl(ech(n))}" alt="" loading="lazy"></button>`).join('')}
     </div>`;
 }
 
@@ -2316,7 +2324,7 @@ function formulaire(type) {
     </div>
     <div class="grille-img" id="imgs" hidden>
       ${ETAT.images.map((n) => `<button type="button" data-img="${ech(n)}"
-        class="${e.fond === n ? 'on' : ''}"><img src="${vignette(ech(n))}" alt="" loading="lazy"></button>`).join('')}
+        class="${e.fond === n ? 'on' : ''}"><img src="${vignetteUrl(ech(n))}" alt="" loading="lazy"></button>`).join('')}
     </div>
 
     <h2 class="bloc-t" style="margin-top:28px">L'essentiel</h2>
@@ -2432,7 +2440,10 @@ function rendre() {
     const articles = (ETAT.carnet || []).filter((a) => a.publie !== false);
 
     const tuiles = voitResa ? [
-      chiffre(aTraiter.length, 'Demandes à traiter', aTraiter.length ? 'La plus pressée jusqu’à '
+      /* « Chambres retenues », et non plus « Demandes à traiter » : les
+         demandes de toute nature ont leur onglet (Demandes). Ici, ce sont
+         les chambres qu'une demande du site garde deux heures. */
+      chiffre(aTraiter.length, 'Chambres retenues', aTraiter.length ? 'La plus pressée jusqu’à '
         + (typeof heureDe === 'function' ? heureDe(aTraiter[0].expire) : '') : 'Rien en attente',
         'cloche', aTraiter.length ? 'urgent' : '', 'disponibilites'),
       chiffre(arrivees, 'Arrivées aujourd’hui', departs ? departs + ' départ' + (departs > 1 ? 's' : '') : 'Aucun départ',
@@ -2448,7 +2459,7 @@ function rendre() {
     ];
 
     const demandes = !voitResa ? '' : `<div class="carte tb-liste">
-      <div class="tb-tete"><h2>Demandes de réservation à traiter</h2>
+      <div class="tb-tete"><h2>Chambres retenues à confirmer</h2>
         <button type="button" data-aller="disponibilites">Disponibilités ${ic('chev')}</button></div>
       ${aTraiter.length ? aTraiter.slice(0, 4).map((f) => {
         const tombee = typeof retenueTombee === 'function' && retenueTombee(f);
@@ -2520,6 +2531,12 @@ function rendre() {
         <span>Tant qu’aucune chambre n’est saisie, le site n’annonce aucune disponibilité : il redit à chaque
         visiteur que la réception confirme sous 24 h.${ETAT.annoncees ? ` Votre site annonce ${ETAT.annoncees} chambres et suites.` : ''}</span></div>
         ${peut('chambres') ? '<button class="btn marine mince" data-aller="chambres">Saisir les chambres</button>' : ''}</div>` : ''}
+      ${ETAT.demandes && ETAT.demandes.nouvelles ? `<div class="alerte ${ETAT.demandes.enRetard ? '' : 'or'}"><i>${ic('mail')}</i><div>
+        <b>${ETAT.demandes.nouvelles} demande${ETAT.demandes.nouvelles > 1 ? 's' : ''} de client${ETAT.demandes.nouvelles > 1 ? 's' : ''} sans réponse</b>
+        <span>${ETAT.demandes.enRetard ? ETAT.demandes.enRetard + ' attend' + (ETAT.demandes.enRetard > 1 ? 'ent' : '')
+          + ' depuis plus de 24 heures.' : 'Toutes sont arrivées il y a moins de 24 heures.'}
+        Chambres, séminaires, tables, spa : tout ce que les clients ont demandé sur le site.</span></div>
+        <button class="btn marine mince" data-aller="demandes">Voir les demandes</button></div>` : ''}
       <div class="chiffres">${tuiles.join('')}</div>
       <div class="tb-grille"><div>${demandes}${surLeSite}</div>
         <div>${raccourcis.length ? `<div class="carte tb-liste"><div class="tb-tete"><h2>Raccourcis</h2></div>
@@ -2594,7 +2611,7 @@ function rendre() {
         visuels que vous publiez sur vos réseaux.</p>
         <div class="grille-img" style="max-height:none">
           ${ETAT.images.map((n) => `<button type="button" title="${ech(n)}">
-            <img src="${vignette(ech(n))}" alt="${ech(n)}" loading="lazy"></button>`).join('')}
+            <img src="${vignetteUrl(ech(n))}" alt="${ech(n)}" loading="lazy"></button>`).join('')}
         </div>
       </div>`;
   } else if (VUE === 'disponibilites') {
@@ -2739,6 +2756,8 @@ function rendre() {
     v.innerHTML = vueUtilisateurs();
   } else if (VUE === 'journal') {
     v.innerHTML = vueJournal();
+  } else if (VUE === 'demandes') {
+    v.innerHTML = vueDemandes();
   } else if (VUE === 'compte') {
     v.innerHTML = vueCompte();
   }
@@ -2760,6 +2779,7 @@ function rendre() {
   if (VUE === 'chambres' && typeof cmApres === 'function') cmApres();
   if (VUE === 'disponibilites') apresDsp();
   if (VUE === 'seo' && typeof rfApres === 'function') rfApres();
+  if (VUE === 'demandes' && typeof dmApres === 'function') dmApres();
   /* Chaque vue n'a pas le meme besoin de largeur : le calendrier en veut
      tout, une fiche d'evenement s'arrete a 1100 px. */
   ajusterMenu();
@@ -3172,5 +3192,6 @@ appel('etat').then((r) => { if (r.ok) montrerCadre(); }).catch(() => {});
 <script src="/admin/chambres.js"></script>
 <script src="/admin/comptes.js"></script>
 <script src="/admin/referencement.js"></script>
+<script src="/admin/demandes.js"></script>
 </body>
 </html>

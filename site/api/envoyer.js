@@ -11,6 +11,23 @@
 // Tant qu'elles ne sont pas definies, l'endpoint repond 503 avec
 // { configure: false } : le formulaire bascule alors sur WhatsApp et sur les
 // numeros de la reception, sans jamais laisser le visiteur dans le vide.
+//
+// LES DEMANDES SONT GARDEES (api/_demandes.js). Chaque demande valide est
+// enregistree AVANT tout envoi, pour l'onglet « Demandes » de
+// l'administration. Deux voies :
+//
+//   - mode « consigner » : le site envoie la demande sur WhatsApp
+//     (ENVOI_WHATSAPP, _chrome.py) et previent seulement ce serveur, sans
+//     e-mail. La reference vient du navigateur : c'est celle que le client
+//     a dans son WhatsApp, et la reception doit retrouver la meme ;
+//   - sinon, l'envoi par e-mail habituel, apres l'enregistrement.
+//
+// Un enregistrement qui echoue ne bloque jamais la demande : elle part
+// quand meme, comme avant.
+
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const demandes = require('./_demandes.js');
 
 const TYPES = {
   reservation: {
@@ -273,10 +290,22 @@ export default async function handler(req, res) {
     return res.status(422).json({ ok: false, champs: ['tel'], message: 'Ce numéro de téléphone est trop court.' });
   }
 
+  const langue = String(d.langue || '').slice(0, 2) === 'en' ? 'en' : 'fr';
+  const page = propre(d.page, 120);
+
+  /* La demande part sur WhatsApp : on la garde, et c'est tout. */
+  if (d.mode === 'consigner') {
+    const ref = propre(d.reference, 12).toUpperCase();
+    const r = await demandes.enregistrer({ type: d.type, donnees, ref, canal: 'whatsapp', page, langue })
+      .catch(() => ({ ok: false }));
+    if (!r.ok) return res.status(r.message === 'Référence illisible.' ? 400 : 503).json({ ok: false });
+    return res.status(200).json({ ok: true, reference: r.id, consignee: true });
+  }
+
   const ref = 'EVN-' + Date.now().toString(36).slice(-6).toUpperCase();
   const meta = {
     date: new Date().toLocaleString('fr-FR', { timeZone: 'Africa/Abidjan', dateStyle: 'full', timeStyle: 'short' }),
-    page: propre(d.page, 120),
+    page,
   };
 
   const envoi = await envoyer_mail({
@@ -284,6 +313,12 @@ export default async function handler(req, res) {
     html: corps(d.type, donnees, ref, meta),
     replyTo: donnees.email || undefined,
   });
+
+  /* Gardee apres la tentative d'envoi, pour savoir par ou elle est arrivee.
+     Si l'e-mail n'est pas parti, le client finit sur WhatsApp : la demande
+     reste visible, marquee comme telle. */
+  await demandes.enregistrer({ type: d.type, donnees, ref,
+    canal: envoi.ok ? 'email' : 'email-echec', page, langue }).catch(() => {});
 
   if (!envoi.ok) {
     const code = envoi.raison === 'non_configure' ? 503 : 502;
@@ -302,7 +337,6 @@ export default async function handler(req, res) {
      dit seulement au navigateur si le client a recu son recapitulatif. */
   let accuse = 'sans-adresse';
   if (donnees.email) {
-    const langue = String(d.langue || '').slice(0, 2) === 'en' ? 'en' : 'fr';
     const r = await envoyer_mail({
       a: [donnees.email],
       sujet: `${POUR_CLIENT[langue].objet[d.type]} — ${ref}`,

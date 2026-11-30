@@ -1422,7 +1422,28 @@ var EVN = {
 
        La confirmation s'affiche juste apres ce clic — pas avant. Elle est
        donc derriere lui quand il revient de WhatsApp, avec sa reference. */
+    var charge = Object.assign({}, donnees, {
+      type: type,
+      website: (document.querySelector('[name=website]') || {}).value || '',
+      duree: Date.now() - EVN.ouvert,
+      page: location.pathname,
+      langue: document.documentElement.lang || 'fr'
+    });
+
     if (EVN.parWhatsApp) {
+      /* La demande est aussi gardee par le serveur (api/envoyer.js, mode
+         « consigner ») pour l'onglet Demandes de l'administration, avec la
+         MEME reference. Sans attendre, et sans consequence si ca echoue :
+         la demande, elle, part sur WhatsApp. keepalive : l'appel survit a
+         la page quand le visiteur part vers WhatsApp. */
+      if (window.fetch) {
+        try {
+          fetch('/api/envoyer', {
+            method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(Object.assign({}, charge, { mode: 'consigner', reference: ref }))
+          }).catch(function () {});
+        } catch (e) { /* le formulaire continue */ }
+      }
       var texte = (o.resume ? o.resume() : 'Bonjour, je souhaite vous contacter.')
                 + SAUT + SAUT + 'Référence : ' + ref;
       var url = EVN.lienWhatsApp(texte);
@@ -1443,14 +1464,6 @@ var EVN = {
     }
 
     if (b) { b.setAttribute('aria-busy', 'true'); b.disabled = true; b.textContent = 'Envoi en cours…'; }
-
-    var charge = Object.assign({}, donnees, {
-      type: type,
-      website: (document.querySelector('[name=website]') || {}).value || '',
-      duree: Date.now() - EVN.ouvert,
-      page: location.pathname,
-      langue: document.documentElement.lang || 'fr'
-    });
 
     var fini = function (etat, reponse) {
       if (b) { b.removeAttribute('aria-busy'); b.disabled = false; b.textContent = libelle; }

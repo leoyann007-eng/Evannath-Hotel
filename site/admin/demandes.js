@@ -1,0 +1,312 @@
+/* ──────────────────────────────────────────────────────────────────────
+   Module « Demandes » — ce que les clients ont demandé sur le site, et ce
+   que l'hotel en a fait.
+
+   Chaque formulaire du site (chambre, séminaire, événement, forfait, table,
+   spa, contact) laisse ici une ligne, avec la même référence que celle que
+   le client a dans son WhatsApp ou son e-mail. La réception la fait
+   avancer : nouvelle → répondue → devis envoyé → gagnée ou perdue, avec
+   la personne qui s'en occupe, un montant quand elle est gagnée, et des
+   notes datées et signées.
+
+   Ce qui protège, c'est le serveur (api/_demandes.js, droit « demandes ») :
+   seuls l'Administrateur et la Réception lisent ces lignes, qui portent les
+   noms et téléphones des clients.
+   ────────────────────────────────────────────────────────────────────── */
+
+const DM = {
+  liste: null,          // null : pas encore chargée
+  conservees: true,
+  erreur: '',
+  enCours: false,
+  onglet: 'traiter',    // traiter | nouvelle | cours | gagnee | perdue | toutes
+  type: '',
+  cherche: '',
+  ouverte: null,        // l'id de la demande dépliée
+  envoi: false,
+};
+
+const DM_STATUTS = {
+  nouvelle: { nom: 'Nouvelle', cl: 'attend' },
+  repondue: { nom: 'Répondue', cl: 'bleu' },
+  devis: { nom: 'Devis envoyé', cl: 'bleu' },
+  gagnee: { nom: 'Gagnée', cl: 'vif' },
+  perdue: { nom: 'Perdue', cl: 'dort' },
+};
+const DM_TYPES = {
+  reservation: 'Chambre', devis: 'Séminaire', evenement: 'Événement privé', forfait: 'Forfait',
+  table: 'Table', spa: 'Spa', contact: 'Message',
+};
+const DM_CANAUX = {
+  whatsapp: 'arrivée par WhatsApp',
+  email: 'arrivée par e-mail',
+  'email-echec': 'e-mail non parti : le client a été orienté vers WhatsApp',
+};
+const DM_CHAMPS = {
+  societe: 'Société', nom: 'Nom', email: 'E-mail', tel: 'Téléphone',
+  chambre: 'Chambre', arrivee: 'Arrivée', depart: 'Départ', nuits: 'Nuits',
+  personnes: 'Personnes', total: 'Total estimé', acompte: 'Acompte (30 %)',
+  paiement: 'Paiement souhaité', evenement: 'Type d’événement', formule: 'Formule',
+  configuration: 'Configuration de salle', participants: 'Participants',
+  chambres: 'Chambres souhaitées', date: 'Date', heure: 'Heure', couverts: 'Couverts',
+  soin: 'Soin', forfait: 'Forfait', quantite: 'Quantité', invites: 'Invités',
+  espace: 'Espace souhaité', budget: 'Budget indicatif', sujet: 'Sujet', message: 'Message',
+};
+const DM_ONGLETS = [
+  ['traiter', 'À traiter'], ['nouvelle', 'Nouvelles'], ['cours', 'En cours'],
+  ['gagnee', 'Gagnées'], ['perdue', 'Perdues'], ['toutes', 'Toutes'],
+];
+const DM_JOUR = 24 * 3600 * 1000;
+
+/** Sans réponse depuis plus de 24 heures. */
+const dmEnRetard = (x) => x.statut === 'nouvelle' && Date.now() - new Date(x.cree).getTime() > DM_JOUR;
+
+function dmDans(x, onglet) {
+  if (onglet === 'traiter') return ['nouvelle', 'repondue', 'devis'].includes(x.statut);
+  if (onglet === 'cours') return ['repondue', 'devis'].includes(x.statut);
+  if (onglet === 'toutes') return true;
+  return x.statut === onglet;
+}
+
+/** « il y a 3 h », « hier à 14:05 », ou la date. */
+function dmQuand(iso) {
+  const t = new Date(iso), ecart = Date.now() - t.getTime();
+  const h = t.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+  if (ecart < 60e3) return 'à l’instant';
+  if (ecart < 3600e3) return 'il y a ' + Math.floor(ecart / 60e3) + ' min';
+  const auj = new Date(); auj.setHours(0, 0, 0, 0);
+  if (t >= auj) return 'il y a ' + Math.floor(ecart / 3600e3) + ' h';
+  if (t >= new Date(auj.getTime() - DM_JOUR)) return 'hier à ' + h;
+  return t.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short',
+    year: t.getFullYear() === auj.getFullYear() ? undefined : 'numeric' }) + ' à ' + h;
+}
+
+/** Une date de formulaire (2026-12-19) se lit « 19 déc. 2026 ». */
+function dmValeur(v) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return v;
+  return new Date(v + 'T12:00:00Z').toLocaleDateString('fr-FR',
+    { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+}
+
+/** Ce qu'on lit d'un coup d'œil sous le nom. */
+function dmResume(x) {
+  const d = x.donnees || {};
+  const morceaux = {
+    reservation: [d.chambre, d.arrivee && d.depart ? dmValeur(d.arrivee) + ' → ' + dmValeur(d.depart) : '',
+      d.personnes && d.personnes + ' pers.'],
+    devis: [d.societe, d.formule, d.participants && d.participants + ' participants', d.date && dmValeur(d.date)],
+    evenement: [d.evenement, d.date && dmValeur(d.date), d.invites && d.invites + ' invités'],
+    forfait: [d.forfait, d.date && dmValeur(d.date), d.quantite && '× ' + d.quantite],
+    table: [d.date && dmValeur(d.date), d.heure, d.couverts && d.couverts + ' couverts'],
+    spa: [d.soin, d.date && dmValeur(d.date), d.heure],
+    contact: [d.sujet || String(d.message || '').slice(0, 80)],
+  }[x.type] || [];
+  return morceaux.filter(Boolean).join(' · ');
+}
+
+/** Le numéro, prêt pour wa.me : les numéros ivoiriens à dix chiffres prennent +225. */
+function dmWhatsApp(tel) {
+  let n = String(tel || '').trim();
+  const plus = n.startsWith('+') || n.startsWith('00');
+  n = n.replace(/\D/g, '').replace(/^00/, '');
+  if (!plus && n.length === 10) n = '225' + n;
+  return n.length >= 8 ? n : '';
+}
+
+function dmChiffres(L) {
+  const mois = new Date(); mois.setDate(1); mois.setHours(0, 0, 0, 0);
+  const ceMois = L.filter((x) => new Date(x.cree) >= mois);
+  const gagnees = ceMois.filter((x) => x.statut === 'gagnee');
+  const montant = gagnees.reduce((s, x) => s + (Number(x.montant) || 0), 0);
+  const nouvelles = L.filter((x) => x.statut === 'nouvelle');
+  const retard = nouvelles.filter(dmEnRetard).length;
+  const chiffre = (n, l, sous, icone, cl, onglet) => `<button type="button" class="chiffre ${cl}" data-dm-onglet="${onglet}">
+    <span class="h">${l}<i>${ic(icone)}</i></span><b>${n}</b><small>${sous}</small></button>`;
+  return `<div class="chiffres">
+    ${chiffre(nouvelles.length, 'Nouvelles', retard ? retard + ' sans réponse depuis plus de 24 h' : 'Toutes ont moins de 24 h',
+      'cloche', retard ? 'urgent' : '', 'nouvelle')}
+    ${chiffre(L.filter((x) => dmDans(x, 'cours')).length, 'En cours', 'Répondues ou devis envoyé', 'horloge', 'bleu', 'cours')}
+    ${chiffre(ceMois.length, 'Ce mois-ci', 'Demandes reçues depuis le 1er', 'mail', '', 'toutes')}
+    ${chiffre(gagnees.length, 'Gagnées ce mois-ci', montant ? montant.toLocaleString('fr-FR') + ' F' : 'Aucun montant saisi',
+      'check', 'vert', 'gagnee')}
+  </div>`;
+}
+
+function dmFiche(x) {
+  const d = x.donnees || {};
+  const lignes = Object.keys(DM_CHAMPS).filter((k) => d[k])
+    .map((k) => `<div><dt>${DM_CHAMPS[k]}</dt><dd>${ech(dmValeur(d[k])).replace(/\n/g, '<br>')}</dd></div>`).join('');
+  const wa = dmWhatsApp(d.tel);
+  const prenom = String(d.nom || '').split(/\s+/)[0];
+  const message = 'Bonjour ' + prenom + ', ici l’Hôtel Evannath, au sujet de votre demande ' + x.id + '.';
+  const moi = (ETAT.moi && !ETAT.moi.secours && ETAT.moi.nom) || '';
+  const st = Object.entries(DM_STATUTS).map(([k, s]) =>
+    `<option value="${k}"${k === x.statut ? ' selected' : ''}>${s.nom}</option>`).join('');
+  const fil = (x.fil || []).slice().reverse().map((l) => `<li class="${l.note ? 'note' : ''}">
+      <span class="pt"></span><div><b>${ech(l.n)}</b> ${l.note ? '' : '— '}${ech(l.x)}
+      <small>${ech(new Date(l.t).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))}</small></div></li>`).join('');
+
+  return `<div class="dm-fiche">
+    <div class="dm-contact">
+      ${wa ? `<a class="btn plein mince" href="https://wa.me/${wa}?text=${encodeURIComponent(message)}" target="_blank" rel="noopener">${ic('envoi')} Répondre sur WhatsApp</a>` : ''}
+      ${d.tel ? `<a class="btn mince" href="tel:${ech(String(d.tel).replace(/[^\d+]/g, ''))}">${ic('tel')} Appeler</a>` : ''}
+      ${d.email ? `<a class="btn mince" href="mailto:${ech(d.email)}?subject=${encodeURIComponent('Votre demande ' + x.id + ' — Hôtel Evannath')}">${ic('mail')} Écrire un e-mail</a>` : ''}
+    </div>
+    <dl class="dm-details">${lignes}</dl>
+    <p class="dm-origine">Référence <b>${ech(x.id)}</b> · ${ech(DM_CANAUX[x.canal] || '')}
+      · ${ech(new Date(x.cree).toLocaleString('fr-FR', { dateStyle: 'long', timeStyle: 'short' }))}
+      ${x.langue === 'en' ? ' · <b>client anglophone</b>' : ''}</p>
+    <form class="dm-suivi" data-dm-form="${ech(x.id)}">
+      <div class="dm-trio">
+        <div class="champ"><label for="dm-st">Où en est-on ?</label>
+          <select id="dm-st" name="statut">${st}</select></div>
+        <div class="champ"><label for="dm-resp">Qui s’en occupe</label>
+          <div class="dm-resp"><input id="dm-resp" name="responsable" value="${ech(x.responsable || '')}" placeholder="Personne pour l’instant" maxlength="80">
+          ${moi && x.responsable !== moi ? `<button type="button" class="btn mince" data-dm-moi="${ech(moi)}">Moi</button>` : ''}</div></div>
+        <div class="champ dm-montant" ${x.statut === 'gagnee' ? '' : 'hidden'}><label for="dm-mt">Montant (F CFA)</label>
+          <input id="dm-mt" name="montant" inputmode="numeric" value="${x.montant == null ? '' : x.montant}" placeholder="ex. 220000"></div>
+      </div>
+      <div class="champ"><label for="dm-note">Ajouter une note</label>
+        <textarea id="dm-note" name="note" maxlength="1000" placeholder="Rappelée à 15 h, attend le devis du traiteur…"></textarea></div>
+      <div class="dm-actions"><button class="btn plein"${DM.envoi ? ' disabled' : ''}>${ic('check')} Enregistrer</button>
+        <p class="msg mal" role="alert" id="dm-msg"></p></div>
+    </form>
+    ${fil ? `<h3 class="dm-fil-t">Historique</h3><ul class="tb-fil dm-fil">${fil}</ul>` : ''}
+  </div>`;
+}
+
+function vueDemandes() {
+  const tete = `<div class="entete"><div>
+      <h1 class="t">Demandes</h1>
+      <p class="sous">Tout ce que les clients ont demandé sur le site, et où vous en êtes.</p></div>
+      <button class="btn mince" data-dm-rafraichir>Actualiser</button></div>`;
+  if (DM.liste === null) return tete + '<p class="aide">Chargement…</p>';
+  const L = DM.liste;
+  const avert = DM.erreur ? `<div class="alerte"><i>${ic('alerte')}</i><div><b>Demandes indisponibles</b>
+      <span>${ech(DM.erreur)}</span></div></div>`
+    : !DM.conservees ? `<div class="alerte or"><i>${ic('info')}</i><div><b>Les demandes ne sont pas conservées ici</b>
+      <span>Sans base de données, elles ne vivent que le temps du serveur et disparaissent au prochain déploiement.
+      Elles continuent d’arriver sur WhatsApp ou par e-mail.</span></div></div>` : '';
+
+  const q = DM.cherche.trim().toLowerCase();
+  const vues = L.filter((x) => dmDans(x, DM.onglet) && (!DM.type || x.type === DM.type)
+    && (!q || (x.id + ' ' + Object.values(x.donnees || {}).join(' ') + ' ' + (x.responsable || '')).toLowerCase().includes(q)));
+  /* À traiter : les plus anciennes sans réponse d'abord — ce sont elles qui
+     attendent. Ailleurs, les plus récentes d'abord. */
+  if (DM.onglet === 'traiter' || DM.onglet === 'nouvelle') {
+    vues.sort((a, b) => (b.statut === 'nouvelle') - (a.statut === 'nouvelle')
+      || String(a.cree).localeCompare(String(b.cree)));
+  }
+  const compte = (o) => L.filter((x) => dmDans(x, o)).length;
+  const onglets = DM_ONGLETS.map(([k, l]) => `<button type="button" role="tab" aria-selected="${k === DM.onglet}"
+      class="${k === DM.onglet ? 'on' : ''}" data-dm-onglet="${k}">${l}<span>${compte(k)}</span></button>`).join('');
+  const types = Object.entries(DM_TYPES).filter(([k]) => L.some((x) => x.type === k))
+    .map(([k, l]) => `<option value="${k}"${k === DM.type ? ' selected' : ''}>${l}</option>`).join('');
+
+  const lignes = vues.slice(0, 300).map((x) => {
+    const d = x.donnees || {}, s = DM_STATUTS[x.statut] || DM_STATUTS.nouvelle;
+    const ouverte = DM.ouverte === x.id;
+    const initiales = String(d.nom || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((m) => m[0].toUpperCase()).join('');
+    return `<div class="dm-ligne${ouverte ? ' ouverte' : ''}${dmEnRetard(x) ? ' retard' : ''}">
+      <button type="button" class="dm-tete" data-dm-ouvrir="${ech(x.id)}" aria-expanded="${ouverte}">
+        <span class="tb-av">${ech(initiales)}</span>
+        <span class="dm-txt"><b>${ech(d.nom || 'Sans nom')}${d.societe ? ' · ' + ech(d.societe) : ''}</b>
+          <span><em>${DM_TYPES[x.type] || x.type}</em>${dmResume(x) ? ' · ' + ech(dmResume(x)) : ''}</span></span>
+        <span class="dm-droite"><span class="etat ${s.cl}">${s.nom}</span>
+          <small>${dmEnRetard(x) ? '<b>Sans réponse</b> · ' : ''}${ech(dmQuand(x.cree))}${x.responsable ? ' · ' + ech(x.responsable) : ''}</small></span>
+        ${ic('chev', 'dm-chev')}
+      </button>
+      ${ouverte ? dmFiche(x) : ''}
+    </div>`;
+  }).join('');
+
+  const vide = !L.length
+    ? 'Aucune demande pour le moment. Chaque formulaire envoyé sur le site apparaîtra ici, avec sa référence.'
+    : 'Rien dans cette liste.';
+
+  return tete + avert + (L.length ? dmChiffres(L) : '')
+    + `<div class="carte dm-carte">
+      <div class="dm-filtres">
+        <div class="dm-onglets" role="tablist" aria-label="Où en sont les demandes">${onglets}</div>
+        <div class="dm-cherche">
+          ${types ? `<select id="dm-type" aria-label="Type de demande"><option value="">Tous les types</option>${types}</select>` : ''}
+          <input id="dm-q" type="search" value="${ech(DM.cherche)}" placeholder="Nom, téléphone, référence…" aria-label="Rechercher"></div>
+      </div>
+      ${vues.length ? lignes : `<p class="tb-vide">${vide}</p>`}
+      ${vues.length > 300 ? '<p class="aide" style="padding:0 22px 18px">Les 300 premières sont affichées : affinez la recherche.</p>' : ''}
+    </div>`;
+}
+
+async function dmCharger() {
+  if (DM.enCours) return;
+  DM.enCours = true;
+  const r = await appel('demandes').catch(() => ({}));
+  DM.enCours = false;
+  DM.liste = r.ok ? r.demandes : (DM.liste || []);
+  DM.conservees = r.ok ? r.conservees !== false : DM.conservees;
+  DM.erreur = r.ok ? '' : (r.message || 'La liste des demandes n’a pas pu être lue.');
+  if (VUE === 'demandes') rendre();
+}
+
+function dmApres() {
+  if (VUE === 'demandes' && DM.liste === null) dmCharger();
+}
+
+/* Chaque passage par le menu relit la liste : les demandes arrivent pendant
+   que la réception travaille. En phase de capture, pour passer avant le
+   gestionnaire du menu qui redessine. Pas de relecture automatique en
+   arrière-plan : elle effacerait une note en cours de frappe. */
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('#menu button[data-v="demandes"], [data-aller="demandes"]');
+  if (b && !b.hidden) { DM.liste = null; DM.ouverte = null; }
+}, true);
+
+document.addEventListener('click', (e) => {
+  if (VUE !== 'demandes') return;
+  const on = e.target.closest('[data-dm-onglet]');
+  if (on) { DM.onglet = on.dataset.dmOnglet; DM.ouverte = null; rendre(); return; }
+  if (e.target.closest('[data-dm-rafraichir]')) { DM.liste = null; rendre(); dmCharger(); return; }
+  const ouv = e.target.closest('[data-dm-ouvrir]');
+  if (ouv) { DM.ouverte = DM.ouverte === ouv.dataset.dmOuvrir ? null : ouv.dataset.dmOuvrir; rendre(); return; }
+  const moi = e.target.closest('[data-dm-moi]');
+  if (moi) { const i = document.getElementById('dm-resp'); if (i) { i.value = moi.dataset.dmMoi; moi.remove(); } }
+});
+
+document.addEventListener('change', (e) => {
+  if (VUE !== 'demandes') return;
+  if (e.target.id === 'dm-type') { DM.type = e.target.value; rendre(); return; }
+  if (e.target.id === 'dm-st') {
+    const m = document.querySelector('.dm-montant');
+    if (m) m.hidden = e.target.value !== 'gagnee';
+  }
+});
+
+document.addEventListener('input', (e) => {
+  if (VUE !== 'demandes' || e.target.id !== 'dm-q') return;
+  DM.cherche = e.target.value;
+  const pos = e.target.selectionStart;
+  rendre();
+  const q = document.getElementById('dm-q');
+  if (q) { q.focus(); try { q.setSelectionRange(pos, pos); } catch (err) { /* type search */ } }
+});
+
+document.addEventListener('submit', async (e) => {
+  const f = e.target.closest('[data-dm-form]');
+  if (!f) return;
+  e.preventDefault();
+  if (DM.envoi) return;
+  const id = f.dataset.dmForm;
+  const corps = { id, statut: f.statut.value, responsable: f.responsable.value, note: f.note.value };
+  if (f.statut.value === 'gagnee') corps.montant = f.montant.value;
+  DM.envoi = true;
+  const r = await appel('demande-maj', corps).catch(() => ({}));
+  DM.envoi = false;
+  if (!r.ok) {
+    const m = document.getElementById('dm-msg');
+    if (m) m.textContent = r.message || 'Rien n’a été enregistré. Réessayez.';
+    return;
+  }
+  if (r.demande) DM.liste = DM.liste.map((x) => (x.id === id ? r.demande : x));
+  rendre();
+  if (typeof notifier === 'function') notifier('Demande ' + id + ' enregistrée');
+});

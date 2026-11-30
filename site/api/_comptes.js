@@ -36,15 +36,15 @@ const ROLES = {
   admin: {
     nom: 'Administrateur',
     resume: 'Tout, plus les comptes, les prix et les paramètres.',
-    vues: ['bord', 'disponibilites', 'chambres', 'evenements', 'promotions', 'campagnes',
+    vues: ['bord', 'demandes', 'disponibilites', 'chambres', 'evenements', 'promotions', 'campagnes',
       'emplois', 'carnet', 'seo', 'galerie', 'parametres', 'utilisateurs', 'journal', 'compte'],
-    droits: ['reservations', 'chambres', 'contenu', 'referencement', 'tarifs', 'reglages', 'comptes'],
+    droits: ['reservations', 'demandes', 'chambres', 'contenu', 'referencement', 'tarifs', 'reglages', 'comptes'],
   },
   reception: {
     nom: 'Réception',
-    resume: 'Disponibilités, réservations et chambres.',
-    vues: ['bord', 'disponibilites', 'chambres', 'compte'],
-    droits: ['reservations', 'chambres'],
+    resume: 'Demandes des clients, disponibilités, réservations et chambres.',
+    vues: ['bord', 'demandes', 'disponibilites', 'chambres', 'compte'],
+    droits: ['reservations', 'demandes', 'chambres'],
   },
   communication: {
     nom: 'Communication',
@@ -85,6 +85,10 @@ function droitRequis(action, type) {
     'retablir-seo': 'referencement',
     // Remettre a zero la double authentification d'un autre (telephone perdu).
     'compte-2fa': 'comptes',
+    /* Les demandes des clients portent leurs noms et telephones : les LIRE
+       demande deja le droit, pas seulement les modifier. La Communication et
+       la Lecture seule n'y ont pas acces. */
+    demandes: 'demandes', 'demande-maj': 'demandes',
   }[action] || null;
 }
 const peut = (role, droit) => !!(ROLES[role] && ROLES[role].droits.includes(droit));
