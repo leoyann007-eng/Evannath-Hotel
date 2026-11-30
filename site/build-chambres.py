@@ -41,9 +41,9 @@ _PICTO = {'personnes': 'pers', 'lit': 'lit', 'lits': 'lit', 'chambres': 'lit',
 
 
 def picto(val, lab):
-    """« Lagune vue » montre l'eau, « Jardin vue » le jardin."""
+    """« Lagune vue » et « Piscine vue » montrent l'eau, « Jardin vue » le jardin."""
     if lab == 'vue':
-        return _P['eau' if val == 'Lagune' else 'jardin']
+        return _P['eau' if val in ('Lagune', 'Piscine') else 'jardin']
     return _P[_PICTO.get(lab, 'motif')]
 
 
@@ -89,6 +89,8 @@ _ATOUTS = [
  ('terrasse', '<path d="M12 21v-9M12 12c0-4 3-7 7-7 0 4-3 7-7 7zM12 15c0-3-2-5-6-5 0 3 2 5 6 5z"/>'),
  ('chambres', '<path d="M2 5v14M2 9h17a3 3 0 013 3v7M2 16h20M6 9v7"/>'),
  ('service', '<path d="M3 18h18M5 18a7 7 0 0114 0M12 8v3M10 8h4"/>'),
+ ('balcon', '<path d="M3 10h18M3 20h18M4 10v10M20 10v10M8 10v10M12 10v10M16 10v10M7 10V5.5a5 5 0 0110 0V10"/>'),
+ ('piscine', '<path d="M8 15V6a2 2 0 014 0M14 15V6a2 2 0 014 0M8 9h6M8 12.5h6M2 19c2 1.4 3.5-1.4 5.5 0s3.5 1.4 5.5 0 3.5-1.4 5.5 0 2 .6 3.5 0"/>'),
 ]
 
 

@@ -3,12 +3,12 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://evannathhotel.vercel.app/</loc>
-    <lastmod>2026-11-11</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <priority>1.0</priority>
     <image:image><image:loc>https://evannathhotel.vercel.app/img/opt/gal-art-lanterne.jpg</image:loc></image:image>
     <image:image><image:loc>https://evannathhotel.vercel.app/img/opt/r-standard.jpg</image:loc></image:image>
     <image:image><image:loc>https://evannathhotel.vercel.app/img/opt/ig-baldaquin.jpg</image:loc></image:image>
-    <image:image><image:loc>https://evannathhotel.vercel.app/img/opt/r-wax.jpg</image:loc></image:image>
+    <image:image><image:loc>https://evannathhotel.vercel.app/img/opt/r-dsup6.jpg</image:loc></image:image>
     <image:image><image:loc>https://evannathhotel.vercel.app/img/opt/r-anglaise.jpg</image:loc></image:image>
     <image:image><image:loc>https://evannathhotel.vercel.app/img/opt/r-mezz2.jpg</image:loc></image:image>
     <image:image><image:loc>https://evannathhotel.vercel.app/img/opt/r-mezzanine.jpg</image:loc></image:image>
@@ -170,7 +170,7 @@
   </url>
   <url>
     <loc>https://evannathhotel.vercel.app/chambre-mezzanine</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <priority>0.7</priority>
     <image:image><image:loc>https://evannathhotel.vercel.app/img/opt/gal-art-lanterne.jpg</image:loc></image:image>
     <image:image><image:loc>https://evannathhotel.vercel.app/img/opt/r-mezz2.jpg</image:loc></image:image>
@@ -178,7 +178,7 @@
     <image:image><image:loc>https://evannathhotel.vercel.app/img/opt/gal-ch-bain.jpg</image:loc></image:image>
     <image:image><image:loc>https://evannathhotel.vercel.app/img/opt/r-mezzanine.jpg</image:loc></image:image>
     <image:image><image:loc>https://evannathhotel.vercel.app/img/opt/r-anglaise7.jpg</image:loc></image:image>
-    <image:image><image:loc>https://evannathhotel.vercel.app/img/opt/hero-chambre-wax.jpg</image:loc></image:image>
+    <image:image><image:loc>https://evannathhotel.vercel.app/img/opt/r-dsup6.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://evannathhotel.vercel.app/chambre-standard</loc>
@@ -194,14 +194,14 @@
   </url>
   <url>
     <loc>https://evannathhotel.vercel.app/deluxe-baldaquin</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <priority>0.7</priority>
     <image:image><image:loc>https://evannathhotel.vercel.app/img/opt/gal-art-lanterne.jpg</image:loc></image:image>
     <image:image><image:loc>https://evannathhotel.vercel.app/img/opt/ig-baldaquin.jpg</image:loc></image:image>
     <image:image><image:loc>https://evannathhotel.vercel.app/img/opt/gal-ch-salon.jpg</image:loc></image:image>
     <image:image><image:loc>https://evannathhotel.vercel.app/img/opt/gal-ch-bain.jpg</image:loc></image:image>
     <image:image><image:loc>https://evannathhotel.vercel.app/img/opt/r-standard.jpg</image:loc></image:image>
-    <image:image><image:loc>https://evannathhotel.vercel.app/img/opt/hero-chambre-wax.jpg</image:loc></image:image>
+    <image:image><image:loc>https://evannathhotel.vercel.app/img/opt/r-dsup6.jpg</image:loc></image:image>
     <image:image><image:loc>https://evannathhotel.vercel.app/img/opt/r-anglaise7.jpg</image:loc></image:image>
   </url>
   <url>
@@ -209,14 +209,13 @@
     <lastmod>2026-11-30</lastmod>
     <priority>0.7</priority>
     <image:image><image:loc>https://evannathhotel.vercel.app/img/opt/gal-art-lanterne.jpg</image:loc></image:image>
-    <image:image><image:loc>https://evannathhotel.vercel.app/img/opt/hero-chambre-wax.jpg</image:loc></image:image>
-    <image:image><image:loc>https://evannathhotel.vercel.app/img/opt/gal-ch-salon.jpg</image:loc></image:image>
-    <image:image><image:loc>https://evannathhotel.vercel.app/img/opt/r-wax.jpg</image:loc></image:image>
-    <image:image><image:loc>https://evannathhotel.vercel.app/img/opt/r-dsup1.jpg</image:loc></image:image>
+    <image:image><image:loc>https://evannathhotel.vercel.app/img/opt/r-dsup6.jpg</image:loc></image:image>
     <image:image><image:loc>https://evannathhotel.vercel.app/img/opt/r-dsup2.jpg</image:loc></image:image>
+    <image:image><image:loc>https://evannathhotel.vercel.app/img/opt/r-dsup1.jpg</image:loc></image:image>
+    <image:image><image:loc>https://evannathhotel.vercel.app/img/opt/r-dsup7.jpg</image:loc></image:image>
     <image:image><image:loc>https://evannathhotel.vercel.app/img/opt/r-dsup3.jpg</image:loc></image:image>
     <image:image><image:loc>https://evannathhotel.vercel.app/img/opt/r-dsup4.jpg</image:loc></image:image>
-    <image:image><image:loc>https://evannathhotel.vercel.app/img/opt/r-dsup5.jpg</image:loc></image:image>
+    <image:image><image:loc>https://evannathhotel.vercel.app/img/opt/r-dsup8.jpg</image:loc></image:image>
     <image:image><image:loc>https://evannathhotel.vercel.app/img/opt/ig-baldaquin.jpg</image:loc></image:image>
     <image:image><image:loc>https://evannathhotel.vercel.app/img/opt/r-mezzanine.jpg</image:loc></image:image>
     <image:image><image:loc>https://evannathhotel.vercel.app/img/opt/sa-main.jpg</image:loc></image:image>
@@ -235,7 +234,7 @@
   </url>
   <url>
     <loc>https://evannathhotel.vercel.app/suite-anglaise</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <priority>0.7</priority>
     <image:image><image:loc>https://evannathhotel.vercel.app/img/opt/gal-art-lanterne.jpg</image:loc></image:image>
     <image:image><image:loc>https://evannathhotel.vercel.app/img/opt/r-anglaise7.jpg</image:loc></image:image>
@@ -250,13 +249,13 @@
     <image:image><image:loc>https://evannathhotel.vercel.app/img/opt/r-anglaise.jpg</image:loc></image:image>
     <image:image><image:loc>https://evannathhotel.vercel.app/img/opt/r-anglaise11.jpg</image:loc></image:image>
     <image:image><image:loc>https://evannathhotel.vercel.app/img/opt/r-anglaise12.jpg</image:loc></image:image>
-    <image:image><image:loc>https://evannathhotel.vercel.app/img/opt/hero-chambre-wax.jpg</image:loc></image:image>
+    <image:image><image:loc>https://evannathhotel.vercel.app/img/opt/r-dsup6.jpg</image:loc></image:image>
     <image:image><image:loc>https://evannathhotel.vercel.app/img/opt/r-mezzanine.jpg</image:loc></image:image>
     <image:image><image:loc>https://evannathhotel.vercel.app/img/opt/sa-main.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://evannathhotel.vercel.app/suite-arabe</loc>
-    <lastmod>2026-11-12</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <priority>0.7</priority>
     <image:image><image:loc>https://evannathhotel.vercel.app/img/opt/gal-art-lanterne.jpg</image:loc></image:image>
     <image:image><image:loc>https://evannathhotel.vercel.app/img/opt/sa-main.jpg</image:loc></image:image>
@@ -266,7 +265,7 @@
     <image:image><image:loc>https://evannathhotel.vercel.app/img/opt/sa-terrasse.jpg</image:loc></image:image>
     <image:image><image:loc>https://evannathhotel.vercel.app/img/opt/r-mezzanine.jpg</image:loc></image:image>
     <image:image><image:loc>https://evannathhotel.vercel.app/img/opt/r-anglaise7.jpg</image:loc></image:image>
-    <image:image><image:loc>https://evannathhotel.vercel.app/img/opt/hero-chambre-wax.jpg</image:loc></image:image>
+    <image:image><image:loc>https://evannathhotel.vercel.app/img/opt/r-dsup6.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://evannathhotel.vercel.app/a-propos</loc>
@@ -296,14 +295,14 @@
   </url>
   <url>
     <loc>https://evannathhotel.vercel.app/chambres</loc>
-    <lastmod>2026-10-08</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <priority>0.5</priority>
     <image:image><image:loc>https://evannathhotel.vercel.app/img/opt/gal-art-lanterne.jpg</image:loc></image:image>
     <image:image><image:loc>https://evannathhotel.vercel.app/img/opt/sa-main.jpg</image:loc></image:image>
     <image:image><image:loc>https://evannathhotel.vercel.app/img/opt/r-standard.jpg</image:loc></image:image>
     <image:image><image:loc>https://evannathhotel.vercel.app/img/opt/ig-baldaquin.jpg</image:loc></image:image>
-    <image:image><image:loc>https://evannathhotel.vercel.app/img/opt/r-wax.jpg</image:loc></image:image>
-    <image:image><image:loc>https://evannathhotel.vercel.app/img/opt/r-anglaise.jpg</image:loc></image:image>
+    <image:image><image:loc>https://evannathhotel.vercel.app/img/opt/r-dsup6.jpg</image:loc></image:image>
+    <image:image><image:loc>https://evannathhotel.vercel.app/img/opt/r-anglaise7.jpg</image:loc></image:image>
     <image:image><image:loc>https://evannathhotel.vercel.app/img/opt/r-mezz2.jpg</image:loc></image:image>
     <image:image><image:loc>https://evannathhotel.vercel.app/img/opt/r-mezzanine.jpg</image:loc></image:image>
   </url>
