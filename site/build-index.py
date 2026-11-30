@@ -10,7 +10,7 @@ import io
 NL_ = chr(10)
 from _chrome import REMISE_JS, REMISE_CSS, DISPO_JS, FOOTER_CSS
 from _chrome import medaillon, INTRO, WA_BOUTON, ROBOTS_META, SITE
-from _chrome import NOTE_GOOGLE, FICHE_GOOGLE
+from _chrome import NOTE_GOOGLE, FICHE_GOOGLE, mesurer
 from _chrome import (TOKENS, NAV_BASE, LANG_JS, dimensionner, responsive, versionner,
                      liens_nav, EN_NAV, WA, WA_TEXTE, MAIL)
 from _evenements import EVENEMENTS, EN as EV_EN
@@ -238,5 +238,5 @@ html = versionner(responsive(dimensionner(html), hero='gal-lag-bateau',
 html = html.replace('{{MAIL}}', MAIL)
 
 assert '{{' not in html, 'un placeholder n a pas ete remplace'
-io.open('index.html', 'w', encoding='utf-8').write(html.replace('</body>', JS_BANDEAU + '</body>'))
+io.open('index.html', 'w', encoding='utf-8').write(mesurer(html.replace('</body>', JS_BANDEAU + '</body>')))
 print('index.html            ok')

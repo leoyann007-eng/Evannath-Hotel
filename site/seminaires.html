@@ -25,6 +25,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Karla:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};
+document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");if(!a)return;var h=a.getAttribute("href")||"",n=/^https:\/\/wa\.me\//.test(h)?"WhatsApp":/^tel:/.test(h)?"Telephone":/^mailto:/.test(h)?"E-mail":"";if(n)window.va("event",{name:n,data:{page:location.pathname}})},true)</script>
+<script defer src="/_vercel/insights/script.js"></script>
 <style>
 html.intro::after{content:"";position:fixed;inset:0;z-index:1000;background:var(--bark);animation:intro-secours 0s linear 3s forwards}
 @keyframes intro-secours{to{visibility:hidden}}
@@ -1422,6 +1425,8 @@ var EVN = {
      en a une : La table et le Spa remplacent deja leur formulaire, et le
      tunnel de reservation passe a son etape de confirmation. */
   terminer: function (o) {
+    /* La conversion, pour la mesure d'audience (MESURE_JS). */
+    try { if (window.va) window.va('event', { name: 'Demande', data: { type: o.type || '', page: location.pathname } }); } catch (e) { /* rien */ }
     if (o.secours) o.secours.classList.remove('on');
     var ok = document.querySelector('.sent.on');
     /* .form et non closest('form') : le bouton des forfaits est hors du
@@ -1440,6 +1445,7 @@ var EVN = {
 
   /* o : {bouton, secours, erreur, resume} */
   envoyer: function (type, donnees, o, alors) {
+    o.type = type;
     var b = o.bouton, libelle = b ? b.textContent : '';
     if (o.erreur) o.erreur.classList.remove('on');
     if (o.secours) o.secours.classList.remove('on');

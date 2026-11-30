@@ -927,6 +927,39 @@ HEAD = """<script>document.documentElement.className+=" js";setTimeout(function(
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Karla:wght@300;400;500;600;700&display=swap" rel="stylesheet">"""
+
+# ── La mesure d'audience : Vercel Web Analytics ────────────────────────────
+# Visites, pages vues, provenance, pays, appareils — sans cookie et sans
+# donnee personnelle (pas de bandeau de consentement a afficher). Le script
+# est servi par Vercel lui-meme, depuis le domaine du site : aucune requete
+# exterieure, rien a ajouter a la CSP.
+#
+# IL FAUT L'ACTIVER dans Vercel : le projet -> Analytics -> Enable. Tant que
+# ce n'est pas fait, /_vercel/insights/script.js n'existe pas et le
+# navigateur ignore la balise (une ligne dans sa console, rien d'autre).
+#
+# Les conversions sont envoyees en evenements nommes (va('event', ...)) :
+#   « WhatsApp », « Telephone », « E-mail »   un clic sur un de ces liens ;
+#   « Demande »                               un formulaire envoye (EVN.envoyer).
+# Vercel ne les affiche que sur une offre payante ; sur l'offre gratuite,
+# seules les visites et les pages vues apparaissent. Les demandes, elles,
+# sont comptees de toute facon dans l'onglet Demandes de l'administration.
+MESURE_AUDIENCE = True
+
+MESURE_JS = r"""<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};
+document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");if(!a)return;var h=a.getAttribute("href")||"",n=/^https:\/\/wa\.me\//.test(h)?"WhatsApp":/^tel:/.test(h)?"Telephone":/^mailto:/.test(h)?"E-mail":"";if(n)window.va("event",{name:n,data:{page:location.pathname}})},true)</script>
+<script defer src="/_vercel/insights/script.js"></script>"""
+
+if MESURE_AUDIENCE:
+    HEAD = HEAD + '\n' + MESURE_JS
+
+
+def mesurer(html):
+    """Pour les pages a gabarit propre (accueil, carte, spa), qui n'utilisent
+    pas HEAD : ajoute la mesure d'audience juste avant </head>."""
+    if not MESURE_AUDIENCE or '_vercel/insights' in html:
+        return html
+    return html.replace('</head>', MESURE_JS + '\n</head>', 1)
 HEAD += '\n' + INTRO
 
 NL_ = chr(10)
@@ -1874,6 +1907,8 @@ var EVN = {
      en a une : La table et le Spa remplacent deja leur formulaire, et le
      tunnel de reservation passe a son etape de confirmation. */
   terminer: function (o) {
+    /* La conversion, pour la mesure d'audience (MESURE_JS). */
+    try { if (window.va) window.va('event', { name: 'Demande', data: { type: o.type || '', page: location.pathname } }); } catch (e) { /* rien */ }
     if (o.secours) o.secours.classList.remove('on');
     var ok = document.querySelector('.sent.on');
     /* .form et non closest('form') : le bouton des forfaits est hors du
@@ -1892,6 +1927,7 @@ var EVN = {
 
   /* o : {bouton, secours, erreur, resume} */
   envoyer: function (type, donnees, o, alors) {
+    o.type = type;
     var b = o.bouton, libelle = b ? b.textContent : '';
     if (o.erreur) o.erreur.classList.remove('on');
     if (o.secours) o.secours.classList.remove('on');

@@ -68,7 +68,7 @@ b = [header('index.html#reserver','Réserver'), drawer(''), '''
   </nav>
   <span class="eyebrow" data-t="eb">Informations juridiques</span>
   <h1 data-t="h1">Mentions légales &amp;<br>protection des données</h1>
-  <p class="maj" data-t="maj">Dernière mise à jour : <b>2 octobre 2026</b> · La version française de ce document fait foi.</p>
+  <p class="maj" data-t="maj">Dernière mise à jour : <b>30 novembre 2026</b> · La version française de ce document fait foi.</p>
 </div>
 
 <div class="wrap body">
@@ -133,10 +133,10 @@ b += [
  kv('d2','Réservation','identité, coordonnées, dates et détails du séjour'),
  kv('d3','Paiement','traité par le prestataire, jamais stocké par nos soins'),
  kv('d4','Concierge en ligne','les messages que vous lui écrivez'),
- '      <p data-t="p4f">Le site ne pratique aucune mesure d\'audience et ne dépose aucun cookie publicitaire.</p>',
+ '      <p data-t="p4f">Le site mesure son audience avec Vercel Web Analytics : nombre de visites, pages consultées, provenance, pays et type d\'appareil, ainsi que les clics vers WhatsApp, le téléphone ou l\'e-mail et l\'envoi des formulaires. Cette mesure ne dépose aucun cookie et n\'enregistre aucune donnée qui permette de vous identifier : chaque visiteur n\'est reconnu que pour la journée, sous une forme chiffrée, puis oublié. Le site ne dépose aucun cookie publicitaire.</p>',
  '      <h3 data-t="d12">Qui les reçoit</h3>',
  '      <p data-t="p4g">Vos données ne servent qu\'à traiter votre demande. Pour cela, elles passent par les prestataires techniques suivants, qui agissent pour le compte de l\'établissement :</p>',
- kv('d13','Vercel (États-Unis)','hébergement du site et de ses fonctions'),
+ kv('d13','Vercel (États-Unis)','hébergement du site et de ses fonctions, mesure d\'audience sans cookie'),
  kv('d14','Base de données','Fournisseur et pays',True),
  kv('d15','Anthropic (États-Unis)','concierge en ligne : vos messages lui sont transmis pour rédiger la réponse'),
  kv('d16','lomi','paiement en ligne de l\'acompte'),
@@ -166,7 +166,7 @@ b.append('''      <p data-t="p4e">Les visiteurs résidant dans l'Union européen
 
     <section id="cookies">
       <h2 data-t="t5">Cookies et stockage du navigateur</h2>
-      <p data-t="p5a">Le site ne dépose aucun cookie publicitaire ni de mesure d'audience. Pour fonctionner, il garde seulement quelques informations dans votre navigateur :</p>
+      <p data-t="p5a">Le site ne dépose aucun cookie, ni publicitaire, ni de mesure d'audience (la mesure décrite plus haut n'en utilise pas). Pour fonctionner, il garde seulement quelques informations dans votre navigateur :</p>
       <div class="cook">
         <div class="h"><span data-t="ch1">Nom</span><span data-t="ch2">Finalité</span><span data-t="ch3">Durée</span></div>
         <div><b>evn-langue</b><span data-t="ck1">Langue choisie, français ou anglais, pour que les pages suivantes s'affichent dans la même langue</span><span data-t="ck1d">jusqu'à effacement</span></div>
@@ -241,7 +241,7 @@ if('IntersectionObserver' in window){
 // EVN_FR_FAIT_FOI
 var EN={''' + EN_NAV + '''cta:"Book now",
 c1:"Home",c2:"Legal notice",eb:"Legal information",h1:"Legal notice &amp;<br>data protection",
-maj:"Last updated: <b>2 October 2026</b> · The French version of this document is the authoritative one.",
+maj:"Last updated: <b>30 November 2026</b> · The French version of this document is the authoritative one.",
 sm:"Contents",sm1:"Site publisher",sm2:"Hosting",sm3:"Intellectual property",sm4:"Personal data",sm5:"Cookies and storage",
 sm6:"Booking and payment",sm7:"Liability",sm8:"Applicable law",sm9:"Credits"};
 
