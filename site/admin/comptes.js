@@ -428,8 +428,9 @@ function vueCompte() {
   const tete = `<div class="entete"><div>
       <h1 class="t">Mon compte</h1>
       <p class="sous">Votre profil, la protection de votre compte et vos connexions.</p></div></div>`;
+  const aide = typeof gdCarte === 'function' ? gdCarte() : '';
   if (m.secours) {
-    return tete + profil + `<div class="carte"><p>Vous êtes entré par <b>l’accès de secours</b>, réservé au
+    return tete + profil + aide + `<div class="carte"><p>Vous êtes entré par <b>l’accès de secours</b>, réservé au
       développeur. Son mot de passe se change dans Vercel (variable ADMIN_MDP). Pour travailler au quotidien,
       créez-vous un compte nominatif dans Utilisateurs.</p></div>`;
   }
@@ -442,7 +443,7 @@ function vueCompte() {
         <div><b>${ech(ou.length ? ou.join(' · ') : quoi)}</b>
         <span>${ech(quand(c.t))}${ou.length ? ' · ' + ech(quoi) : ''}</span></div></div>`;
     }).join('');
-  return tete + profil + `<div class="cp-deux">
+  return tete + profil + aide + `<div class="cp-deux">
     <div>${carteMfa(m)}
     <form class="carte" id="cp-form-mdp" novalidate>
       <h2 class="bloc-t">Changer mon mot de passe</h2>

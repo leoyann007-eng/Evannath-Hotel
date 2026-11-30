@@ -1616,6 +1616,24 @@ Tant qu'il manque l'une d'elles, l'onglet Demandes l'annonce et rien ne part.
 
 Tests : `node tests/relances.test.mjs` (31 vérifications).
 
+## Le guide de prise en main et les nouveautés (administration)
+
+`site/admin/guide.js`. À la **première connexion** d'un utilisateur, une
+visite courte présente les rubriques **de son profil seulement** (la
+Réception ne voit pas les campagnes, la Communication ne voit pas les
+demandes) : chaque étape ouvre la rubrique et la montre dans le menu.
+
+**Après une mise à jour**, ce qui a changé s'affiche une fois, et seulement
+aux profils concernés. Ce qui a été vu est gardé **sur le compte**
+(action `guide-vu`), pas dans le navigateur : le guide ne revient pas sur un
+autre téléphone. Les deux se revoient dans **Mon compte → Aide**.
+
+**À chaque nouveauté livrée** : ajouter une entrée **en tête** de
+`GD_NOUVEAUTES` dans `guide.js` — `id` (la date puis un numéro,
+`2026-12-05-1` : le plus grand est le plus récent), `date`, `titre`, `texte`
+en deux phrases, et `vues` (les rubriques concernées). Si une rubrique est
+ajoutée au menu, lui donner ses deux phrases dans `GD_RUBRIQUES`.
+
 ## La mesure d'audience (Vercel Web Analytics)
 
 Chaque page publique charge `/_vercel/insights/script.js` (voir `MESURE_JS`

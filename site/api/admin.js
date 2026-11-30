@@ -1722,6 +1722,12 @@ module.exports = async function handler(req, res) {
     if (r.cookie) res.setHeader('Set-Cookie', r.cookie);
     return json(res, r.code, r.corps);
   }
+  /* Le guide de prise en main : chacun note ce qu'il a vu, sur son compte. */
+  if (action === 'guide-vu') {
+    if (req.method !== 'POST') return json(res, 405, { ok: false });
+    const r = await COMPTES.guideVu(qui, corpsDe(req));
+    return json(res, r.code, r.corps);
+  }
   if (action === 'mes-connexions') {
     const r = await COMPTES.mesConnexions(qui);
     return json(res, r.code, r.corps);
@@ -1833,7 +1839,8 @@ module.exports = async function handler(req, res) {
       moi: { id: qui.id, nom: qui.nom, courriel: qui.courriel, role: qui.role,
         profil: role.nom, vues: role.vues, droits: role.droits,
         provisoire: qui.provisoire, secours: !!qui.secours,
-        mfa: !!qui.mfa, mfaAFaire: !!qui.mfaAFaire && !qui.secours, codesRestants: qui.codesRestants || 0 },
+        mfa: !!qui.mfa, mfaAFaire: !!qui.mfaAFaire && !qui.secours, codesRestants: qui.codesRestants || 0,
+        guide: qui.guide || null },
       comptes: await COMPTES.combien(),
       version: VERSION,
       /* 'base' (Postgres), 'durable' (Vercel Blob) ou 'demonstration'. */

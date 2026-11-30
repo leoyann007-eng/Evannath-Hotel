@@ -83,6 +83,19 @@ const cookieAwa = cookieDe(r);
 sa = await C.session(req(cookieAwa));
 verifier('la nouvelle session n est plus provisoire', sa.provisoire, false);
 
+// Le guide de prise en main : garde sur le compte, pas dans le navigateur.
+verifier('guide : rien de vu au depart', sa.guide, null);
+r = await C.guideVu(sa, { visite: true, nouveaute: '2026-11-30-4' });
+verifier('guide : visite notee', r.code, 200);
+sa = await C.session(req(cookieAwa));
+verifier('… retrouvee a la session suivante', sa.guide, { visite: true, nouveaute: '2026-11-30-4' });
+await C.guideVu(sa, { nouveaute: '2026-01-01-1' });
+sa = await C.session(req(cookieAwa));
+verifier('… une nouveaute plus ancienne ne fait pas reculer', sa.guide, { visite: true, nouveaute: '2026-11-30-4' });
+verifier('… un identifiant bizarre est refuse', (await C.guideVu(sa, { nouveaute: '<script>' })).code, 422);
+verifier('… l acces de secours : rien sur le serveur', (await C.guideVu(sec, { visite: true })).corps.local, true);
+verifier('… et pas de ligne au journal', (await C.journal()).some((l) => /guide/i.test(l.x)), false);
+
 r = await C.enregistrer(sec, { id: awa.id, nom: 'Awa', role: 'communication', actif: true });
 verifier('changement de profil', r.corps.compte.role, 'communication');
 verifier('… coupe la session ouverte', (await C.session(req(cookieAwa))).erreur, 401);
