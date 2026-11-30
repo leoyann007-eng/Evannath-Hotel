@@ -214,7 +214,14 @@ function gdPlacer() {
   const cible = e.vue && $('#menu button[data-v="' + e.vue + '"]');
   if (!cible) { halo.hidden = true; b.style.cssText = ''; return; }
   const etroit = innerWidth <= 860;
-  if (etroit) cible.scrollIntoView({ block: 'nearest' });
+  /* Le menu peut etre plus haut que l'ecran (petit ecran, zoom du
+     navigateur) : il defile jusqu'a la rubrique, sinon le halo tombe hors
+     de la vue et la bulle montre le vide. Seulement si elle n'est pas
+     deja entierement visible, pour ne pas faire sauter le menu a chaque
+     etape. */
+  const r0 = cible.getBoundingClientRect();
+  const bas = etroit ? innerHeight - ($('.gd-bulle', z).offsetHeight || 0) - 24 : innerHeight;
+  if (r0.top < 8 || r0.bottom > bas - 8) cible.scrollIntoView({ block: etroit ? 'start' : 'center' });
   const r = cible.getBoundingClientRect();
   halo.hidden = false;
   halo.style.cssText = `top:${r.top - 4}px;left:${r.left - 4}px;width:${r.width + 8}px;height:${r.height + 8}px`;
@@ -268,6 +275,15 @@ document.addEventListener('keydown', (ev) => {
   }
 });
 addEventListener('resize', () => { if (GD.mode) gdPlacer(); });
+/* Le menu ou la page defile pendant la visite : le halo suit la rubrique. */
+addEventListener('scroll', () => { if (GD.mode) gdSuivre(); }, true);
+function gdSuivre() {
+  const z = $('#gd'), e = GD.etapes[GD.i];
+  const cible = z && e && e.vue && $('#menu button[data-v="' + e.vue + '"]');
+  if (!cible) return;
+  const r = cible.getBoundingClientRect(), halo = $('.gd-halo', z);
+  halo.style.cssText = `top:${r.top - 4}px;left:${r.left - 4}px;width:${r.width + 8}px;height:${r.height + 8}px`;
+}
 
 /** La carte « Aide » de Mon compte (comptes.js, vueCompte). */
 function gdCarte() {
