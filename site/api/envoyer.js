@@ -25,9 +25,11 @@
 // Un enregistrement qui echoue ne bloque jamais la demande : elle part
 // quand meme, comme avant.
 
-import { createRequire } from 'node:module';
-const require = createRequire(import.meta.url);
-const demandes = require('./_demandes.js');
+// Un import simple, et non createRequire(import.meta.url) : Vercel compile
+// ce fichier en CommonJS, ou import.meta n'existe pas — la fonction plantait
+// au demarrage et plus aucun formulaire n'aboutissait. Node, en local,
+// l'acceptait : les tests passaient. verifier.py l'interdit desormais.
+import demandes from './_demandes.js';
 
 const TYPES = {
   reservation: {

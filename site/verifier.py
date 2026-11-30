@@ -593,6 +593,15 @@ def controler():
             pb.append((ou[1], 'administration : « %s » declare deux fois (%s) — le second '
                        'script ne se charge pas' % (n, ', '.join(ou))))
 
+    # Les fonctions en .js : Vercel les compile en CommonJS des qu'elles
+    # utilisent import/export. import.meta n'y existe pas, et la fonction
+    # plante au demarrage — alors que Node l'accepte en local. Seuls les
+    # fichiers .mjs restent de vrais modules.
+    for f in sorted(glob.glob('api/*.js')):
+        if 'import.meta' in re.sub(r'//[^\n]*|/\*.*?\*/', '', io.open(f, encoding='utf-8').read(), flags=re.S):
+            pb.append((f, 'import.meta dans un .js : la fonction plante sur Vercel (passer en .mjs, '
+                       'ou importer sans createRequire)'))
+
     print('%d pages controlees' % len(pages))
     if pb:
         print('%d anomalie(s) :' % len(pb))
