@@ -120,6 +120,7 @@ CHASSIS = {
  'cd6': 'Payment', 'cd6v': 'Wave · Orange Money · MTN · card',
  'cdn': 'Times, cancellation and payment: see <a href="informations-utiles.html#reserver">Useful information</a>.',
  'apd': 'From', 'pern': 'per night, breakfast included',
+ 'hor': 'Check-in from 2 pm · check-out by 12 noon',
  'la1': 'Check-in', 'la2': 'Check-out', 'lax': 'Guests',
  'rtx': 'Tourist tax', 'rpd': 'Breakfast', 'rin': 'Included', 'rtt': 'Total stay',
  'bkb': 'Book this room',
