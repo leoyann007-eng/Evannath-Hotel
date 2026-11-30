@@ -38,14 +38,14 @@ EN = {
    caps=['The room', 'The lounge area', 'The shower room']),
 
  'deluxe-superieure': dict(
-   tag='Private dining room', meta='3 guests · wax textiles · dining room',
-   facts=[('3', 'guests'), ('Four-poster', 'beds'), ('Private', 'dining room'), ('Wax', 'textiles')],
+   tag='Private dining room', meta='3 guests · pool-view balcony · dining room',
+   facts=[('3', 'guests'), ('Four-poster', 'beds'), ('Private', 'dining room'), ('Pool', 'view')],
    titre="The Deluxe,<br>more generous",
-   p1="The same four-poster beds, but the room gains a private dining room. The wax textiles give it its colour — they are what you notice on the way in.",
+   p1="The same four-poster beds, but the room gains a private dining room. The patterned curtains give it its character — they are what you notice on the way in.",
    p2="Three guests fit without crowding one another. It is our choice for a family with one child, or for a longer stay where you like to take breakfast in your own room.",
    p3="The dining room makes the difference for anyone staying more than three nights.",
    plus=[('Private dining room', 'Seats three'),
-         ('Wax textiles', 'Sourced from local craftspeople')],
+         ('Pool-view balcony', 'And over the jacuzzi')],
    caps=['The four-poster', 'The lounge', 'The view', 'The balcony',
          'The dining room', 'The linen', 'The mirror', 'The shower', 'The TV corner']),
 

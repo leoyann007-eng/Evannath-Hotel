@@ -48,13 +48,13 @@ CHAMBRES = [
    autres=['chambre-standard','deluxe-superieure','suite-anglaise']),
 
  dict(slug='deluxe-superieure', nom='Deluxe Supérieure', prix=97000, pax=3,
-   tag='Salle à manger privée', meta='3 personnes · textiles wax · salle à manger',
-   facts=[('3','personnes'),('Baldaquin','lits'),('Privée','salle à manger'),('Wax','textiles')],
+   tag='Salle à manger privée', meta='3 personnes · balcon sur la piscine · salle à manger',
+   facts=[('3','personnes'),('Baldaquin','lits'),('Privée','salle à manger'),('Piscine','vue')],
    titre="La Deluxe,<br>en plus généreux",
-   p1="Mêmes lits à baldaquin, mais la pièce s'agrandit d'une salle à manger privative. Les textiles wax donnent à la chambre sa couleur — ce sont eux qu'on remarque en entrant.",
+   p1="Mêmes lits à baldaquin, mais la pièce s'agrandit d'une salle à manger privative. Les rideaux à motifs donnent à la chambre son caractère — ce sont eux qu'on remarque en entrant.",
    p2="Trois personnes y tiennent sans se gêner. C'est notre choix pour une famille avec un enfant, ou pour un séjour long où l'on aime prendre le petit-déjeuner chez soi.",
    p3="La salle à manger fait la différence pour qui reste plus de trois nuits.",
-   plus=[('Salle à manger privative','Pour trois couverts'),('Textiles wax','Choisis chez des artisans locaux')],
+   plus=[('Salle à manger privative','Pour trois couverts'),('Balcon sur la piscine','Et sur le jacuzzi')],
    # Le lit d'abord : r-wax et gal-ch-wax sont la MEME vue de la paillote
    # par la fenetre, et la fiche s'ouvrait sur elle, deux fois.
    photos=[('r-dsup6','Le lit à baldaquin et sa moustiquaire, devant les rideaux à motifs','Le baldaquin'),
