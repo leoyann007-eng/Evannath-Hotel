@@ -47,7 +47,7 @@ EN = {
    plus=[('Private dining room', 'Seats three'),
          ('Wax textiles', 'Sourced from local craftspeople')],
    caps=['The bed', 'The lounge', 'The view', 'The balcony', 'The dining room',
-         'The mirror', 'The shower', 'The toilet']),
+         'The mirror', 'The shower']),
 
  'suite-anglaise': dict(
    tag='Lagoon view', meta='2 guests · lagoon view · the finest sunset',

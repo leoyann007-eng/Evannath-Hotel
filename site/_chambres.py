@@ -63,8 +63,7 @@ CHAMBRES = [
            ('r-dsup1','La piscine et le jacuzzi vus du balcon de la Deluxe Supérieure','Le balcon'),
            ('r-dsup2','La table en bois de la salle à manger privative','La salle à manger'),
            ('r-dsup3','Miroir soleil en rotin tressé','Le miroir'),
-           ('r-dsup4','La douche à effet pluie de la Deluxe Supérieure','La douche'),
-           ('r-dsup5',"Les toilettes et la douchette de la salle d'eau",'Les toilettes')],
+           ('r-dsup4','La douche à effet pluie de la Deluxe Supérieure','La douche')],
    autres=['deluxe-baldaquin','mezzanine-superieure','suite-arabe']),
 
  dict(slug='suite-anglaise', nom='Suite Anglaise', prix=107000, pax=2,
