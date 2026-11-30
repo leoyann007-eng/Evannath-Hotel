@@ -46,7 +46,7 @@ EN = {
    p3="The dining room makes the difference for anyone staying more than three nights.",
    plus=[('Private dining room', 'Seats three'),
          ('Wax textiles', 'Sourced from local craftspeople')],
-   caps=['The bed', 'The lounge', 'The view', 'The four-poster', 'The balcony',
+   caps=['The four-poster', 'The lounge', 'The view', 'The bed', 'The balcony',
          'The dining room', 'The linen', 'The mirror', 'The shower', 'The TV corner']),
 
  'suite-anglaise': dict(
