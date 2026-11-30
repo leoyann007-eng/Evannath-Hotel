@@ -159,5 +159,11 @@
       "source": "/(.*)",
       "destination": "/api/admin?a=introuvable&p=/$1"
     }
+  ],
+  "crons": [
+    {
+      "path": "/api/relances",
+      "schedule": "7 8 * * *"
+    }
   ]
 }

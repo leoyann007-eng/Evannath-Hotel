@@ -88,7 +88,7 @@ function droitRequis(action, type) {
     /* Les demandes des clients portent leurs noms et telephones : les LIRE
        demande deja le droit, pas seulement les modifier. La Communication et
        la Lecture seule n'y ont pas acces. */
-    demandes: 'demandes', 'demande-maj': 'demandes',
+    demandes: 'demandes', 'demande-maj': 'demandes', 'relance-apercu': 'demandes',
   }[action] || null;
 }
 const peut = (role, droit) => !!(ROLES[role] && ROLES[role].droits.includes(droit));
