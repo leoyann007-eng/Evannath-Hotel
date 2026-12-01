@@ -252,8 +252,8 @@ for i, c in enumerate(CHAMBRES):
         i, en['meta'], i, resume_de(en['p1']).replace('"', '\\"'))
     b.append('''    <article class="card" data-slug="%s" data-fam="%s" data-prix="%d" data-pax="%d">
       <a href="%s.html" aria-label="%s — %s FCFA la nuit">
-        <div class="ph">%s<picture><source srcset="img/opt/%s.webp" type="image/webp">
-          <img loading="lazy" src="img/opt/%s.jpg" width="1400" height="933" alt="%s"></picture></div>
+        <div class="ph">%s<!--K:%s--><picture><source srcset="img/opt/%s.webp" type="image/webp">
+          <img loading="lazy" src="img/opt/%s.jpg" width="1400" height="933" alt="%s"></picture><!--/K:%s--></div>
       </a>
       <div class="tx">
         <h2><a href="%s.html">%s</a></h2>
@@ -266,7 +266,7 @@ for i, c in enumerate(CHAMBRES):
       </div>
     </article>''' % (c['slug'], FAMILLE[c['slug']], c['prix'], c['pax'],
                      c['slug'], c['nom'], fmt(c['prix']),
-                     tag, ph, ph, alt,
+                     tag, c['slug'], ph, ph, alt, c['slug'],
                      c['slug'], c['nom'], i, c['meta'], i, resume,
                      c['slug'], fmt(c['prix']), c['slug']))
 
@@ -474,3 +474,15 @@ io.open('chambres.html', 'w', encoding='utf-8').write(page(
     "sa-main", CSS, '\n'.join(b), JS, preload="sa-main",
     slug="chambres", jsonld=LD))
 print('chambres.html         %d categories' % len(CHAMBRES))
+
+
+# Les cartes de cette page, pour l'administration (api/_fiches.js) : la
+# photo d'origine de chaque carte, et ce qui fixe sa declaration de largeur
+# — la photo d'ouverture de la page vaut 100vw (preload), les autres la
+# largeur par defaut. Une fiche qui choisit la photo de sa carte d'accueil
+# la voit aussi ici.
+import json as _json_k
+from _chrome import SIZES_DEFAUT as _SD
+io.open('donnees/cartes-liste.json', 'w', encoding='utf-8').write(_json_k.dumps(dict(
+    cartes={c['slug']: dict(nom=c['photos'][0][0], alt=c['photos'][0][1]) for c in CHAMBRES},
+    hero='sa-main', sizes=_SD, sizes_hero='100vw'), ensure_ascii=False, indent=1, sort_keys=True) + '\n')

@@ -50,13 +50,15 @@ function donnees(dossier) {
       let base = {}, photos = {}, cartes = {};
       try { base = require('../donnees/fiches-base.json'); } catch (e) { /* pas encore genere */ }
       try { photos = require('../donnees/photos.json'); } catch (e) { /* idem */ }
+      let liste = {};
       try { cartes = require('../donnees/cartes-base.json'); } catch (e) { /* idem */ }
-      CACHE = { base, photos, cartes };
+      try { liste = require('../donnees/cartes-liste.json'); } catch (e) { /* idem */ }
+      CACHE = { base, photos, cartes, liste };
     }
     return CACHE;
   }
   const lire = (f) => { try { return JSON.parse(fs.readFileSync(path.join(dossier, 'donnees', f), 'utf8')); } catch (e) { return {}; } };
-  return { base: lire('fiches-base.json'), photos: lire('photos.json'), cartes: lire('cartes-base.json') };
+  return { base: lire('fiches-base.json'), photos: lire('photos.json'), cartes: lire('cartes-base.json'), liste: lire('cartes-liste.json') };
 }
 
 // ── Le nettoyage de ce que l'onglet envoie ─────────────────────────────────
@@ -275,6 +277,31 @@ function appliquerAccueil(html, fiches, d = donnees()) {
   return { html: out, poses };
 }
 
+/* Les cartes de la page Chambres & Suites (build-chambres-index.py) : la
+   meme photo que la carte de l'accueil quand la fiche en choisit une. */
+function blocCarteListe(slug, photo, d = donnees()) {
+  const L = d.liste || {};
+  const c = (L.cartes || {})[slug];
+  if (!c) return null;
+  const p = photo || { nom: c.nom, alt: c.alt };
+  const i = infos(p, d.photos);
+  if (!i) return null;
+  const q = picture(i, p.nom && p.nom === L.hero ? L.sizes_hero : L.sizes, ' loading="lazy" ', ' alt="' + echappe(p.alt) + '">');
+  return '<picture>' + q.source + '\n          ' + q.img + '</picture>';
+}
+
+function appliquerListe(html, fiches, d = donnees()) {
+  const poses = [];
+  const out = html.replace(/(<!--K:([a-z-]+)-->)[\s\S]*?(<!--\/K:\2-->)/g, (m, a, slug, z) => {
+    const f = (fiches || {})[slug];
+    const v = blocCarteListe(slug, f && f.carte ? f.carte : null, d);
+    if (v === null) return m;
+    if (f && f.carte) poses.push(slug);
+    return a + v + z;
+  });
+  return { html: out, poses };
+}
+
 // ── Brouillons et publications (d.fiches) ──────────────────────────────────
 const empreinte = (x) => JSON.stringify(x || null);
 function derniere(fiches) {
@@ -294,5 +321,5 @@ function ajouterPublication(fiches, pub) {
   return pub;
 }
 
-module.exports = { LIMITES, nettoyerFiche, complete, blocs, appliquerPage, blocCarte, appliquerAccueil, donnees, enAttente,
+module.exports = { LIMITES, nettoyerFiche, complete, blocs, appliquerPage, blocCarte, appliquerAccueil, blocCarteListe, appliquerListe, donnees, enAttente,
   instantane, ajouterPublication, derniere, BLOB };

@@ -619,6 +619,9 @@ def controler():
     _acc = io.open('index.html', encoding='utf-8').read()
     if len(re.findall(r'<!--C:[a-z-]+-->', _acc)) != 7 or len(re.findall(r'<!--/C:[a-z-]+-->', _acc)) != 7:
         pb.append(('index.html', 'les sept reperes des cartes de chambres (<!--C:…-->) ne sont pas tous la'))
+    _lst = io.open('chambres.html', encoding='utf-8').read()
+    if len(re.findall(r'<!--K:[a-z-]+-->', _lst)) != 7 or len(re.findall(r'<!--/K:[a-z-]+-->', _lst)) != 7:
+        pb.append(('chambres.html', 'les sept reperes des cartes (<!--K:…-->) ne sont pas tous la'))
 
     print('%d pages controlees' % len(pages))
     if pb:

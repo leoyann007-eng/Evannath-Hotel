@@ -1648,8 +1648,11 @@ réécrit dans la copie servie les blocs `<!--F:hero-->`, `vph`, `recit`, `duo`,
   cartes sont repérées par `<!--C:slug-->` dans `index-template.html` ;
   `build-index.py` écrit la photo d'origine dans `donnees/cartes-base.json`,
   et `appliquerAccueil` (même test d'identité) pose la photo choisie.
-- Ne changent pas (encore) : le nom, la capacité, les équipements, les cartes
-  de la page Chambres, et les photos du balisage schema.org.
+- **La page Chambres & Suites** prend la même photo de carte : repères
+  `<!--K:slug-->` posés par `build-chambres-index.py`, photo d'origine (la
+  première de la fiche) dans `donnees/cartes-liste.json`, `appliquerListe`.
+- Ne changent pas (encore) : le nom, la capacité, les équipements, et les
+  photos du balisage schema.org.
 
 ## Le guide de prise en main et les nouveautés (administration)
 

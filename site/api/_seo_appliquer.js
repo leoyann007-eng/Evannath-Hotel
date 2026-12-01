@@ -132,6 +132,14 @@ function appliquerFiches(dossier, pub) {
     if (html !== avant) fs.writeFileSync(accueil, html);
     if (poses.length) lignes.push('  accueil : cartes ' + poses.join(', '));
   }
+  /* Et celles de la page Chambres & Suites : la meme photo. */
+  const liste = path.join(dossier, 'chambres.html');
+  if (fs.existsSync(liste)) {
+    const avant = fs.readFileSync(liste, 'utf8');
+    const { html, poses } = fiches.appliquerListe(avant, (pub && pub.fiches) || {}, d);
+    if (html !== avant) fs.writeFileSync(liste, html);
+    if (poses.length) lignes.push('  chambres : cartes ' + poses.join(', '));
+  }
   fs.writeFileSync(path.join(dossier, 'fiches-publication.json'),
     JSON.stringify(pub ? { id: pub.id, t: pub.t, par: pub.par } : {}));
   return lignes;
