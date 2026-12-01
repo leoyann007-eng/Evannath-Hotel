@@ -1790,6 +1790,19 @@ module.exports = async function handler(req, res) {
     const m = relances.message(x, etape);
     return json(res, 200, { ok: true, objet: m.objet, a: m.a, paragraphes: m.paragraphes });
   }
+  /* L'export Excel se fabrique dans le navigateur ; le serveur le note au
+     journal : un fichier de coordonnees de clients qui sort, on doit savoir
+     qui l'a pris et quand. */
+  if (action === 'demandes-export') {
+    if (req.method !== 'POST') return json(res, 405, { ok: false });
+    const c = corpsDe(req);
+    const n = Math.max(0, Math.min(100000, Math.round(Number(c.n) || 0)));
+    const filtre = propre(c.filtre, 120);
+    const r = await modifier((d) => { noter(d, qui, 'A exporté ' + n + ' demande' + (n > 1 ? 's' : '') + ' (Excel)'
+      + (filtre ? ' — ' + filtre : '')); });
+    if (!r.ok) return echecModification(res, r);
+    return json(res, 200, { ok: true });
+  }
   if (action === 'demande-maj') {
     if (req.method !== 'POST') return json(res, 405, { ok: false });
     const c = corpsDe(req);

@@ -91,7 +91,7 @@ function droitRequis(action, type) {
     /* Les demandes des clients portent leurs noms et telephones : les LIRE
        demande deja le droit, pas seulement les modifier. La Communication et
        la Lecture seule n'y ont pas acces. */
-    demandes: 'demandes', 'demande-maj': 'demandes', 'relance-apercu': 'demandes',
+    demandes: 'demandes', 'demande-maj': 'demandes', 'relance-apercu': 'demandes', 'demandes-export': 'demandes',
     // Les fiches des chambres : du contenu du site, comme les evenements.
     fiche: 'contenu', 'publier-fiches': 'contenu', 'televerser-photo': 'contenu',
   }[action] || null;

@@ -322,6 +322,8 @@ function vueDemandes() {
           <button type="button" role="tab" aria-selected="${DM.vue === 'liste'}" class="${DM.vue === 'liste' ? 'on' : ''}" data-dm-vue="liste">Liste</button>
           <button type="button" role="tab" aria-selected="${DM.vue === 'bilan'}" class="${DM.vue === 'bilan' ? 'on' : ''}" data-dm-vue="bilan">Bilan mensuel</button>
         </div>
+        ${DM.vue === 'liste' && DM.liste && DM.liste.length ? `<button class="btn mince" data-dm-export
+          title="La liste affichée, avec ses filtres, dans un fichier Excel">${ic('envoi')} Exporter (Excel)</button>` : ''}
         <button class="btn mince" data-dm-rafraichir>Actualiser</button></div></div>`;
   if (DM.liste === null) return tete + '<p class="aide">Chargement…</p>';
   const L = DM.liste;
@@ -331,15 +333,7 @@ function vueDemandes() {
       <span>Sans base de données, elles ne vivent que le temps du serveur et disparaissent au prochain déploiement.
       Elles continuent d’arriver sur WhatsApp ou par e-mail.</span></div></div>` : '';
 
-  const q = DM.cherche.trim().toLowerCase();
-  const vues = L.filter((x) => dmDans(x, DM.onglet) && (!DM.type || x.type === DM.type)
-    && (!q || (x.id + ' ' + Object.values(x.donnees || {}).join(' ') + ' ' + (x.responsable || '')).toLowerCase().includes(q)));
-  /* À traiter : les plus anciennes sans réponse d'abord — ce sont elles qui
-     attendent. Ailleurs, les plus récentes d'abord. */
-  if (DM.onglet === 'traiter' || DM.onglet === 'nouvelle') {
-    vues.sort((a, b) => (b.statut === 'nouvelle') - (a.statut === 'nouvelle')
-      || String(a.cree).localeCompare(String(b.cree)));
-  }
+  const vues = dmFiltrees(L);
   const compte = (o) => L.filter((x) => dmDans(x, o)).length;
   const onglets = DM_ONGLETS.map(([k, l]) => `<button type="button" role="tab" aria-selected="${k === DM.onglet}"
       class="${k === DM.onglet ? 'on' : ''}" data-dm-onglet="${k}">${l}<span>${compte(k)}</span></button>`).join('');
@@ -387,6 +381,64 @@ function vueDemandes() {
     </div>`;
 }
 
+/** La liste affichée : onglet, type et recherche. */
+function dmFiltrees(L) {
+  const q = DM.cherche.trim().toLowerCase();
+  const vues = L.filter((x) => dmDans(x, DM.onglet) && (!DM.type || x.type === DM.type)
+    && (!q || (x.id + ' ' + Object.values(x.donnees || {}).join(' ') + ' ' + (x.responsable || '')).toLowerCase().includes(q)));
+  /* À traiter : les plus anciennes sans réponse d'abord — ce sont elles qui
+     attendent. Ailleurs, les plus récentes d'abord. */
+  if (DM.onglet === 'traiter' || DM.onglet === 'nouvelle') {
+    vues.sort((a, b) => (b.statut === 'nouvelle') - (a.statut === 'nouvelle')
+      || String(a.cree).localeCompare(String(b.cree)));
+  }
+  return vues;
+}
+
+/* ── L'export Excel ──────────────────────────────────────────────────
+   Exactement la liste affichée (onglet, type, recherche), toutes les
+   lignes — pas seulement les 300 premières. Le fichier est fabriqué ici
+   (xlsx.js) : les données des clients ne passent par aucun service
+   extérieur. Le serveur note l'export au journal d'activité. */
+function dmExporter() {
+  const vues = dmFiltrees(DM.liste || []);
+  if (!vues.length) { alert('La liste affichée est vide : rien à exporter.'); return; }
+  /* Les champs des formulaires, dans l'ordre de DM_CHAMPS, s'ils servent. */
+  const deja = ['nom', 'societe', 'tel', 'email'];
+  const champs = Object.keys(DM_CHAMPS).filter((k) => !deja.includes(k)
+    && vues.some((x) => x.donnees && x.donnees[k] != null && x.donnees[k] !== ''));
+  const colonnes = [
+    { titre: 'Référence', largeur: 14 }, { titre: 'Reçue le', largeur: 17, type: 'date' },
+    { titre: 'Type', largeur: 15 }, { titre: 'Statut', largeur: 14 },
+    { titre: 'Nom', largeur: 22 }, { titre: 'Société', largeur: 20 },
+    { titre: 'Téléphone', largeur: 16 }, { titre: 'E-mail', largeur: 26 },
+    { titre: 'Résumé', largeur: 40 }, { titre: 'Montant (FCFA)', largeur: 15, type: 'nombre' },
+    { titre: 'Suivie par', largeur: 16 }, { titre: 'Statut depuis le', largeur: 17, type: 'date' },
+    { titre: 'Relances envoyées', largeur: 16 }, { titre: 'Arrivée par', largeur: 14 },
+    { titre: 'Page du site', largeur: 18 }, { titre: 'Langue', largeur: 8 },
+    { titre: 'Dernière note', largeur: 40 },
+    ...champs.map((k) => ({ titre: DM_CHAMPS[k], largeur: k === 'message' ? 50 : 16,
+      type: /^(total|acompte|nuits|personnes|participants|couverts|quantite|invites|chambres)$/.test(k) ? 'nombre' : undefined })),
+  ];
+  const canal = { whatsapp: 'WhatsApp', email: 'E-mail', 'email-echec': 'E-mail (non parti)' };
+  const lignes = vues.map((x) => {
+    const d = x.donnees || {};
+    const notes = (x.fil || []).filter((f) => f.note);
+    const rel = Object.keys(x.relances || {}).map((k) => DM_ETAPES[k] || k).join(', ');
+    return [x.id, x.cree, DM_TYPES[x.type] || x.type, (DM_STATUTS[x.statut] || {}).nom || x.statut,
+      d.nom, d.societe, d.tel, d.email, dmResume(x), x.montant, x.responsable, x.statutDepuis,
+      rel, canal[x.canal] || x.canal, x.page, x.langue === 'en' ? 'EN' : 'FR',
+      notes.length ? notes[notes.length - 1].x : '',
+      ...champs.map((k) => (/^\d{4}-\d{2}-\d{2}$/.test(d[k]) ? dmValeur(d[k]) : d[k]))];
+  });
+  const onglet = (DM_ONGLETS.find(([k]) => k === DM.onglet) || [, 'Toutes'])[1];
+  const blob = xlsxClasseur({ feuille: 'Demandes', colonnes, lignes });
+  xlsxTelecharger(blob, 'demandes-evannath-' + new Date().toISOString().slice(0, 10)
+    + '-' + onglet.toLowerCase().normalize('NFD').replace(/[^a-z]+/g, '-').replace(/-+$/, '') + '.xlsx');
+  appel('demandes-export', { n: vues.length, filtre: onglet + (DM.type ? ' · ' + (DM_TYPES[DM.type] || DM.type) : '')
+    + (DM.cherche.trim() ? ' · « ' + DM.cherche.trim().slice(0, 40) + ' »' : '') }).catch(() => {});
+}
+
 async function dmCharger() {
   if (DM.enCours) return;
   DM.enCours = true;
@@ -416,6 +468,7 @@ document.addEventListener('click', (e) => {
   if (VUE !== 'demandes') return;
   const on = e.target.closest('[data-dm-onglet]');
   if (on) { DM.onglet = on.dataset.dmOnglet; DM.ouverte = null; rendre(); return; }
+  if (e.target.closest('[data-dm-export]')) { dmExporter(); return; }
   if (e.target.closest('[data-dm-rafraichir]')) { DM.liste = null; rendre(); dmCharger(); return; }
   const ap = e.target.closest('[data-dm-apercu]');
   if (ap) {
