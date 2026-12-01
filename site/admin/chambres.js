@@ -109,7 +109,7 @@ function cmSejours(id) {
 function vueChambresModule() {
   const onglets = `<div class="cm-onglets" role="tablist">
       <button role="tab" data-cm-onglet="inventaire" aria-selected="${CM.onglet === 'inventaire'}">Chambres</button>
-      <button role="tab" data-cm-onglet="categories" aria-selected="${CM.onglet === 'categories'}">Catégories et prix</button>
+      <button role="tab" data-cm-onglet="categories" aria-selected="${CM.onglet === 'categories'}">Catégories, prix et fiches</button>
     </div>`;
   if (CM.onglet === 'categories') {
     /* La liste des categories et leur prix : voir vueChambres() dans
@@ -507,7 +507,7 @@ function cmFormulaireAjout(b, cat, prix, mal) {
           <label style="margin-top:4px">Prix de base</label>
           <div class="cm-prix"><div><b>${prix ? FCFA(prix) + 'CFA' : '—'}</b> <span class="cm-hors">/ nuit</span>
             <div class="aide" style="margin-top:2px">${cat ? 'Hérité de la catégorie ' + ech(cat.nom)
-              + '. Il se modifie dans l’onglet « Catégories et prix ».' : 'Choisissez une catégorie : elle donne le prix.'}</div></div></div>
+              + '. Il se modifie dans l’onglet « Catégories, prix et fiches ».' : 'Choisissez une catégorie : elle donne le prix.'}</div></div></div>
         </div>
       </div>
       <div class="cm-form-d">

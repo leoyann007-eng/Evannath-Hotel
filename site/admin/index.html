@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="/admin/comptes.css">
 <link rel="stylesheet" href="/admin/referencement.css">
 <link rel="stylesheet" href="/admin/demandes.css">
+<link rel="stylesheet" href="/admin/fiches.css">
 <link rel="stylesheet" href="/admin/guide.css">
 <script src="/admin/icones.js"></script>
 <style>
@@ -1007,6 +1008,8 @@ async function charger() {
   ETAT.campagnes = (tout.donnees && tout.donnees.campagnes) || [];
   ETAT.emplois = (tout.donnees && tout.donnees.emplois) || [];
   ETAT.carnet = (tout.donnees && tout.donnees.articles) || [];
+  /* Les fiches des chambres : brouillons et publications (fiches.js). */
+  ETAT.fiches = (tout.donnees && tout.donnees.fiches) || {};
   /* Le referencement : reglages, redirections, publications (referencement.js). */
   ETAT.seo = (tout.donnees && tout.donnees.seo) || {};
   ETAT.seoCrochet = etat.seoCrochet;
@@ -1078,7 +1081,7 @@ function listeCategories(onglets) {
   return `<div class="entete"><div>
       <h1 class="t">Chambres</h1>
       <p class="sous">Les ${(ETAT.grille || []).length} catégories que le site propose.
-      Ouvrez-en une pour changer son prix : il vaut pour toutes ses chambres.</p></div></div>
+      Ouvrez-en une pour changer son prix, ses photos et son texte sur le site.</p></div></div>
     ${onglets || ''}
     ${onglets ? `<p class="cm-explique"><b>Ce que l’hôtel vend, et à quel prix</b> — le prix d’une
       catégorie vaut pour toutes ses chambres physiques.</p>` : ''}
@@ -1131,9 +1134,10 @@ function ficheCategorie(c, onglets) {
         <span>${ch.length ? 'N° ' + ch.map((x) => ech(x.numero)).join(', ')
           : 'Aucune saisie : le site ne peut pas dire si elle est libre.'}</span></div>
         <button type="button" class="btn mince" data-aller="disponibilites">Disponibilités</button></div>
-      <p class="aide" style="margin-top:14px">La description, les photos et la capacité se
+      <p class="aide" style="margin-top:14px">La capacité, le nom et les équipements se
         modifient aujourd’hui dans le code du site.</p>
-    </div>`;
+    </div>
+    ${typeof fcBloc === 'function' ? fcBloc(c.slug) : ''}`;
 }
 
 async function enregistrerTarifs() {
@@ -3196,6 +3200,7 @@ appel('etat').then((r) => { if (r.ok) montrerCadre(); }).catch(() => {});
 <script src="/admin/comptes.js"></script>
 <script src="/admin/referencement.js"></script>
 <script src="/admin/demandes.js"></script>
+<script src="/admin/fiches.js"></script>
 <script src="/admin/guide.js"></script>
 </body>
 </html>

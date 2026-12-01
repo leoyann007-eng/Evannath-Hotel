@@ -1843,7 +1843,10 @@ function EVN_LANGUE(lg,anime){
   document.querySelectorAll('.lang').forEach(function(l){l.classList.toggle('en',lg==='en')});
   var titres=anime?EVN_TITRES():[];
   var dict=lg==='en'?EN:FR;
-  document.querySelectorAll('[data-t]').forEach(function(e){if(dict[e.dataset.t])e.innerHTML=dict[e.dataset.t]});
+  /* data-en : un texte modifie depuis l'administration (fiches chambres) porte
+     sa traduction sur lui — le dictionnaire de la page, fige dans un script
+     signe par la CSP, ne peut pas la recevoir. Texte brut : textContent. */
+  document.querySelectorAll('[data-t]').forEach(function(e){if(lg==='en'&&e.hasAttribute('data-en'))e.textContent=e.getAttribute('data-en');else if(dict[e.dataset.t])e.innerHTML=dict[e.dataset.t]});
   EVN_ROULER(titres);
   document.documentElement.lang=lg;
   /* Point d'extension : une page qui a du texte hors [data-t] — un
@@ -2272,7 +2275,7 @@ def versionner(html):
 
 
 def page(title, desc, og, css, body, script, preload=None, slug=None, jsonld='', sizes=None):
-    pre = '\n<link rel="preload" as="image" href="img/opt/%s.webp" type="image/webp">' % preload if preload else ''
+    pre = '\n<!--F:preload--><link rel="preload" as="image" href="img/opt/%s.webp" type="image/webp"><!--/F:preload-->' % preload if preload else ''
     if slug is not None:
         url = SITE + ('/' if slug in ('index', '') else '/' + slug)
         can = '\n<link rel="canonical" href="%s">\n<meta property="og:url" content="%s">' % (url, url)

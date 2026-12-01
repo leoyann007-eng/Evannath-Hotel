@@ -33,6 +33,7 @@ const relances = require('./_relances.js');
 const quota = require('./_quota.js');
 const carnet = require('./_carnet.js');
 const seo = require('./_seo.js');
+const fichesCh = require('./_fiches.js');
 
 /* Les categories, telles que le site les vend. On les lit au lieu de les
    recopier : le courriel de confirmation doit dire « Chambre Standard », pas
@@ -2281,6 +2282,84 @@ module.exports = async function handler(req, res) {
     const deploiement = await demanderDeploiement();
     return json(res, 200, { ok: true, publication: publiee, deploiement,
       message: MESSAGES_DEPLOIEMENT[deploiement] });
+  }
+
+  /* ── Les fiches des chambres (onglet Chambres, « La fiche ») ──────────
+     Brouillon par fiche, puis « Publier » : le meme chemin que le
+     Referencement (voir _fiches.js). `fiche: null` revient a l'origine. */
+  if (action === 'fiche') {
+    if (req.method !== 'POST') return json(res, 405, { ok: false });
+    const corps = corpsDe(req);
+    const slug = String(corps.slug || '');
+    const base = fichesCh.donnees().base[slug];
+    if (!base) return json(res, 404, { ok: false, message: 'Fiche inconnue.' });
+    let objet = null;
+    if (corps.fiche !== null) {
+      const n = fichesCh.nettoyerFiche(slug, corps.fiche);
+      if (n.manque.length) return json(res, 422, { ok: false, champs: n.manque, message: n.message });
+      objet = n.objet;
+    }
+    let enregistre = null;
+    const r = await modifier((d) => {
+      d.fiches = d.fiches || {};
+      d.fiches.brouillons = d.fiches.brouillons || {};
+      if (objet) {
+        enregistre = { ...structuredClone(objet), maj: new Date().toISOString(), par: qui.nom };
+        d.fiches.brouillons[slug] = enregistre;
+        noter(d, qui, 'A modifié la fiche « ' + base.nom + ' » (brouillon)');
+      } else {
+        delete d.fiches.brouillons[slug];
+        noter(d, qui, 'A remis la fiche « ' + base.nom + ' » à l’origine (brouillon)');
+      }
+    });
+    if (!r.ok) return echecModification(res, r);
+    const d2 = await lire();
+    return json(res, 200, { ok: true, fiche: enregistre, attente: fichesCh.enAttente(d2.fiches) });
+  }
+
+  if (action === 'publier-fiches') {
+    if (req.method !== 'POST') return json(res, 405, { ok: false });
+    let publiee = null;
+    const r = await modifier((d) => {
+      d.fiches = d.fiches || {};
+      const attente = fichesCh.enAttente(d.fiches);
+      if (!attente.length) {
+        return { annuler: { code: 409, corps: { ok: false, message: 'Rien à publier : les fiches sont déjà en ligne.' } } };
+      }
+      const noms = attente.map((s) => (fichesCh.donnees().base[s] || {}).nom || s);
+      publiee = fichesCh.ajouterPublication(d.fiches, { id: crypto.randomUUID(), t: new Date().toISOString(),
+        par: qui.nom, resume: noms.join(', '), ...fichesCh.instantane(d.fiches) });
+      noter(d, qui, 'A publié les fiches : ' + publiee.resume);
+    });
+    if (!r.ok) return echecModification(res, r);
+    if (r.annule) return json(res, r.valeur.code, r.valeur.corps);
+    const deploiement = await demanderDeploiement();
+    return json(res, 200, { ok: true, publication: { id: publiee.id, t: publiee.t, par: publiee.par, resume: publiee.resume },
+      deploiement, message: MESSAGES_DEPLOIEMENT[deploiement] });
+  }
+
+  /* Une photo de chambre, deja reduite par le navigateur (une taille par
+     appel : 640, 1024 ou 1600 px). JPEG seulement. */
+  if (action === 'televerser-photo') {
+    if (req.method !== 'POST') return json(res, 405, { ok: false });
+    if (!JETON_BLOB) {
+      return json(res, 503, { ok: false, message: 'Le stockage des photos (Vercel Blob) n’est pas branché.' });
+    }
+    const donnee = String(corpsDe(req).fichier || '');
+    const m = donnee.match(/^data:image\/jpeg;base64,(.+)$/);
+    if (!m) return json(res, 422, { ok: false, message: 'Format attendu : JPEG.' });
+    const octets = Buffer.from(m[1], 'base64');
+    if (octets.length > 3.5 * 1024 * 1024) return json(res, 413, { ok: false, message: 'Photo trop lourde.' });
+    if (!(octets[0] === 0xff && octets[1] === 0xd8)) return json(res, 422, { ok: false, message: 'Ce fichier n’est pas un JPEG.' });
+    try {
+      const { put } = await import('@vercel/blob');
+      const r = await put('evannath/chambres/' + Date.now() + '.jpg', octets, {
+        access: 'public', token: JETON_BLOB, contentType: 'image/jpeg', addRandomSuffix: true,
+      });
+      return json(res, 200, { ok: true, url: r.url });
+    } catch (e) {
+      return json(res, 502, { ok: false, message: expliquer(e) });
+    }
   }
 
   if (action === 'ordonner') {

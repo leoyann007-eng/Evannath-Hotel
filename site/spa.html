@@ -1652,7 +1652,10 @@ function EVN_LANGUE(lg,anime){
   document.querySelectorAll('.lang').forEach(function(l){l.classList.toggle('en',lg==='en')});
   var titres=anime?EVN_TITRES():[];
   var dict=lg==='en'?EN:FR;
-  document.querySelectorAll('[data-t]').forEach(function(e){if(dict[e.dataset.t])e.innerHTML=dict[e.dataset.t]});
+  /* data-en : un texte modifie depuis l'administration (fiches chambres) porte
+     sa traduction sur lui — le dictionnaire de la page, fige dans un script
+     signe par la CSP, ne peut pas la recevoir. Texte brut : textContent. */
+  document.querySelectorAll('[data-t]').forEach(function(e){if(lg==='en'&&e.hasAttribute('data-en'))e.textContent=e.getAttribute('data-en');else if(dict[e.dataset.t])e.innerHTML=dict[e.dataset.t]});
   EVN_ROULER(titres);
   document.documentElement.lang=lg;
   /* Point d'extension : une page qui a du texte hors [data-t] — un
