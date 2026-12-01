@@ -69,6 +69,21 @@ verifie('neuf photos : la mosaique de cinq', /class="fgal mosa" id="gl" style="-
 verifie('… et toutes au diaporama', (h8.match(/<figure/g) || []).length === 9);
 verifie('… les photos du site gardent leurs variantes WebP', /<source srcset="img\/opt\/r-anglaise7-640\.webp 640w/.test(h8));
 
+// ── 2 bis. La carte de l'accueil ──────────────────────────────────────────
+const accueil = fs.readFileSync(path.join(SITE, 'index.html'), 'utf8');
+verifie('accueil : sans carte choisie, la page est identique', F.appliquerAccueil(accueil, {}, d).html === accueil);
+verifie('… les sept cartes sont reperees', (accueil.match(/<!--C:[a-z-]+-->/g) || []).length === 7);
+const avecCarte = F.nettoyerFiche(S, { photos: b.photos, carte: { nom: 'r-dsup2', alt: 'La salle à manger' } }, d);
+verifie('une carte choisie passe', avecCarte.manque.length === 0 && avecCarte.objet.carte.nom === 'r-dsup2', avecCarte);
+const ha = F.appliquerAccueil(accueil, { [S]: avecCarte.objet }, d);
+const bloc = ha.html.match(/<!--C:deluxe-superieure-->([\s\S]*?)<!--\/C:deluxe-superieure-->/)[1];
+verifie('… la carte de l accueil prend la photo, avec ses variantes et sa largeur', /src="img\/opt\/r-dsup2\.jpg" srcset="img\/opt\/r-dsup2-640\.jpg 640w/.test(bloc)
+  && bloc.includes('alt="La salle à manger"') && bloc.includes('(max-width:720px) calc(100vw - 48px)') && JSON.stringify(ha.poses) === JSON.stringify([S]));
+verifie('… les autres cartes ne bougent pas', ha.html.replace(bloc, '') === accueil.replace(accueil.match(/<!--C:deluxe-superieure-->([\s\S]*?)<!--\/C:deluxe-superieure-->/)[1], ''));
+verifie('… une photo deposee aussi', /src="https:\/\/abc123[^"]+3-x\.jpg"/.test(F.appliquerAccueil(accueil, { [S]: { carte: { blob, alt: 'x' } } }, d).html));
+verifie('une carte sans description est refusee', F.nettoyerFiche(S, { photos: b.photos, carte: { nom: 'r-dsup2', alt: '' } }, d).manque.includes('carte'));
+verifie('une carte inconnue est refusee', F.nettoyerFiche(S, { photos: b.photos, carte: { nom: 'inconnue', alt: 'x' } }, d).manque.includes('carte'));
+
 // ── 3. Ce qui est refuse ─────────────────────────────────────────────────
 const refus = (nom, e, champ) => {
   const r = F.nettoyerFiche(S, e, d);
@@ -94,12 +109,13 @@ verifie('brouillon efface apres publication : le retour a l origine attend', JSO
 // ── 5. L'etape de deploiement ────────────────────────────────────────────
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'fiches-'));
 fs.mkdirSync(path.join(tmp, 'donnees'));
-for (const f of ['fiches-base.json', 'photos.json']) fs.copyFileSync(path.join(SITE, 'donnees', f), path.join(tmp, 'donnees', f));
-for (const s of slugs) fs.copyFileSync(path.join(SITE, s + '.html'), path.join(tmp, s + '.html'));
+for (const f of ['fiches-base.json', 'photos.json', 'cartes-base.json']) fs.copyFileSync(path.join(SITE, 'donnees', f), path.join(tmp, 'donnees', f));
+for (const s of slugs.concat('index')) fs.copyFileSync(path.join(SITE, s + '.html'), path.join(tmp, s + '.html'));
 const pub = path.join(tmp, 'pub.json');
-fs.writeFileSync(pub, JSON.stringify({ id: 'x', t: '2026-12-01T00:00:00Z', par: 'Test', fiches: { [S]: n.objet } }));
+fs.writeFileSync(pub, JSON.stringify({ id: 'x', t: '2026-12-01T00:00:00Z', par: 'Test', fiches: { [S]: { ...n.objet, carte: avecCarte.objet.carte } } }));
 const sortie = execFileSync('node', [path.join(SITE, 'api', '_seo_appliquer.js'), '--dossier', tmp, '--fiches', pub], { encoding: 'utf8' });
 verifie('le deploiement pose la fiche', fs.readFileSync(path.join(tmp, S + '.html'), 'utf8') === h, sortie);
+verifie('… et la carte de l accueil', fs.readFileSync(path.join(tmp, 'index.html'), 'utf8') === ha.html, sortie);
 verifie('… et ne touche pas les autres', fs.readFileSync(path.join(tmp, 'suite-arabe.html'), 'utf8') === page('suite-arabe'));
 verifie('… il le note', JSON.parse(fs.readFileSync(path.join(tmp, 'fiches-publication.json'), 'utf8')).id === 'x');
 fs.rmSync(tmp, { recursive: true, force: true });

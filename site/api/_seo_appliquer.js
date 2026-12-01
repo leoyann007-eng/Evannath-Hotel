@@ -124,6 +124,14 @@ function appliquerFiches(dossier, pub) {
     if (poses.length < 6) lignes.push('  ' + slug + ' : repères incomplets (' + poses.join(', ') + ')');
     if (html !== avant) { fs.writeFileSync(fichier, html); lignes.push('  ' + slug + ' : fiche posée'); }
   }
+  /* Les cartes de chambres de l'accueil : la photo choisie dans chaque fiche. */
+  const accueil = path.join(dossier, 'index.html');
+  if (fs.existsSync(accueil)) {
+    const avant = fs.readFileSync(accueil, 'utf8');
+    const { html, poses } = fiches.appliquerAccueil(avant, (pub && pub.fiches) || {}, d);
+    if (html !== avant) fs.writeFileSync(accueil, html);
+    if (poses.length) lignes.push('  accueil : cartes ' + poses.join(', '));
+  }
   fs.writeFileSync(path.join(dossier, 'fiches-publication.json'),
     JSON.stringify(pub ? { id: pub.id, t: pub.t, par: pub.par } : {}));
   return lignes;

@@ -1643,8 +1643,13 @@ réécrit dans la copie servie les blocs `<!--F:hero-->`, `vph`, `recit`, `duo`,
 - **L'anglais** : le dictionnaire `EN` d'une page est dans un script signé par
   la CSP et ne peut pas changer au déploiement. Un texte modifié porte donc
   sa traduction dans `data-en`, que `LANG_JS` lit en priorité.
+- **La carte de l'accueil** : chaque fiche peut choisir la photo de sa carte
+  dans la grille des chambres de l'accueil (`carte` dans la fiche). Les sept
+  cartes sont repérées par `<!--C:slug-->` dans `index-template.html` ;
+  `build-index.py` écrit la photo d'origine dans `donnees/cartes-base.json`,
+  et `appliquerAccueil` (même test d'identité) pose la photo choisie.
 - Ne changent pas (encore) : le nom, la capacité, les équipements, les cartes
-  de l'accueil et de la page Chambres, et les photos du balisage schema.org.
+  de la page Chambres, et les photos du balisage schema.org.
 
 ## Le guide de prise en main et les nouveautés (administration)
 

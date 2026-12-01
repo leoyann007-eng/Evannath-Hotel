@@ -50,3 +50,13 @@
   .fc-grille{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .fc-choix-grille{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+
+/* La carte de l'accueil */
+.fc-accueil{position:absolute;right:8px;bottom:8px;padding:2px 8px;border-radius:999px;background:var(--palm);
+  color:#fff;font:600 11.5px var(--f-b)}
+.fc-carte-accueil{display:flex;align-items:center;gap:14px;margin-top:14px;padding:12px;border:1px solid var(--line-2);
+  border-radius:var(--r-s);background:var(--bark);flex-wrap:wrap}
+.fc-carte-accueil img{width:96px;height:64px;object-fit:cover;border-radius:6px;flex:none}
+.fc-carte-accueil div{flex:1;min-width:200px;display:flex;flex-direction:column;gap:2px;font-size:13.5px}
+.fc-carte-accueil span{color:var(--muted)}
+.fc-carte-accueil span svg{width:14px;height:14px;vertical-align:-2px}

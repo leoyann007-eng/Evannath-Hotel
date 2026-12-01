@@ -615,6 +615,10 @@ def controler():
                 pb.append((slug + '.html', 'reperes de fiche absents ou doubles : ' + ', '.join(manque)))
     except FileNotFoundError:
         pb.append(('donnees/fiches-base.json', 'absent : relancer build-chambres.py'))
+    # Et les sept cartes de chambres de l'accueil (<!--C:slug-->).
+    _acc = io.open('index.html', encoding='utf-8').read()
+    if len(re.findall(r'<!--C:[a-z-]+-->', _acc)) != 7 or len(re.findall(r'<!--/C:[a-z-]+-->', _acc)) != 7:
+        pb.append(('index.html', 'les sept reperes des cartes de chambres (<!--C:…-->) ne sont pas tous la'))
 
     print('%d pages controlees' % len(pages))
     if pb:

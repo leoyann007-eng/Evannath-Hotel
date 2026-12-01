@@ -73,6 +73,9 @@ const GD_RUBRIQUES = {
    `vues` : les rubriques concernées. Une nouveauté n'est montrée qu'aux
    profils qui ouvrent au moins l'une d'elles. */
 const GD_NOUVEAUTES = [
+  { id: '2026-12-01-2', date: '1er décembre 2026', titre: 'La photo des cartes de l’accueil',
+    vues: ['chambres'],
+    texte: 'Dans la fiche d’une catégorie, le bouton en forme de grille d’une photo la met sur la carte de la chambre, en page d’accueil. « Remettre celle d’origine » revient en arrière. Comme le reste de la fiche : « Enregistrer », puis « Publier ».' },
   { id: '2026-12-01-1', date: '1er décembre 2026', titre: 'Les photos et le texte des fiches chambres',
     vues: ['chambres'],
     texte: 'Chambres → « Catégories, prix et fiches » → une catégorie : changez l’ordre des photos, la photo d’ouverture, déposez-en de nouvelles depuis l’ordinateur ou le téléphone, et modifiez le texte. « Enregistrer » garde un brouillon ; « Publier » met la fiche en ligne en une à deux minutes.' },
