@@ -38,6 +38,12 @@ for (const role of Object.keys(ROLES)) {
 verifier('les lectures ne demandent aucun droit', ['etat', 'tout', 'mot-de-passe'].map((a) => droitRequis(a)), [null, null, null]);
 verifier('un type inconnu tombe sur le contenu, pas sur rien', droitRequis('enregistrer', 'bizarre'), 'contenu');
 verifier('un profil inconnu n a aucun droit', peut('patron', 'contenu'), false);
+verifier('fiches chambres : Administrateur et Communication modifient, pas la Reception ni la Lecture seule',
+  Object.keys(ROLES).filter((r) => ['fiche', 'publier-fiches', 'televerser-photo'].every((a) => peut(r, droitRequis(a)))),
+  ['admin', 'communication']);
+verifier('… et la Communication voit l onglet Chambres sans toucher aux prix ni aux chambres physiques',
+  [ROLES.communication.vues.includes('chambres'), peut('communication', droitRequis('tarifs')),
+    peut('communication', droitRequis('chambres-lot')), ROLES.communication.vues.includes('disponibilites')], [true, false, false, false]);
 verifier('Mon compte est ouvert a tous', Object.values(ROLES).every((r) => r.vues.includes('compte')), true);
 verifier('comptes et journal : administrateurs seulement',
   Object.entries(ROLES).filter(([, r]) => r.vues.includes('utilisateurs') || r.vues.includes('journal')).map(([k]) => k), ['admin']);

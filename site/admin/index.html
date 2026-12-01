@@ -1133,7 +1133,8 @@ function ficheCategorie(c, onglets) {
       <div class="ligne"><div class="txt"><b>Chambres de cette catégorie</b>
         <span>${ch.length ? 'N° ' + ch.map((x) => ech(x.numero)).join(', ')
           : 'Aucune saisie : le site ne peut pas dire si elle est libre.'}</span></div>
-        <button type="button" class="btn mince" data-aller="disponibilites">Disponibilités</button></div>
+        ${((ETAT.moi && ETAT.moi.vues) || []).includes('disponibilites')
+          ? '<button type="button" class="btn mince" data-aller="disponibilites">Disponibilités</button>' : ''}</div>
       <p class="aide" style="margin-top:14px">La capacité, le nom et les équipements se
         modifient aujourd’hui dans le code du site.</p>
     </div>

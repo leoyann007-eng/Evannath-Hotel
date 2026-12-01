@@ -107,6 +107,13 @@ function cmSejours(id) {
 /* ── La vue ────────────────────────────────────────────────────────── */
 
 function vueChambresModule() {
+  /* La Communication n'ouvre l'onglet que pour les fiches des chambres
+     (photos, texte, carte) : ni l'inventaire des chambres physiques, ni le
+     calendrier. Elle n'a pas la rubrique Disponibilites : c'est le signe. */
+  if (!((ETAT.moi && ETAT.moi.vues) || []).includes('disponibilites')) {
+    CM.onglet = 'categories';
+    return vueChambres('');
+  }
   const onglets = `<div class="cm-onglets" role="tablist">
       <button role="tab" data-cm-onglet="inventaire" aria-selected="${CM.onglet === 'inventaire'}">Chambres</button>
       <button role="tab" data-cm-onglet="categories" aria-selected="${CM.onglet === 'categories'}">Catégories, prix et fiches</button>

@@ -48,8 +48,11 @@ const ROLES = {
   },
   communication: {
     nom: 'Communication',
-    resume: 'Événements, promotions, campagnes, recrutement, affiches et référencement.',
-    vues: ['bord', 'evenements', 'promotions', 'campagnes', 'emplois', 'carnet', 'seo', 'galerie', 'compte'],
+    resume: 'Événements, promotions, campagnes, recrutement, fiches des chambres, affiches et référencement.',
+    /* « chambres » : seulement les fiches (photos, texte, carte) — l'onglet
+       ne lui montre ni l'inventaire des chambres physiques ni les prix
+       modifiables (chambres.js, vueChambresModule). */
+    vues: ['bord', 'chambres', 'evenements', 'promotions', 'campagnes', 'emplois', 'carnet', 'seo', 'galerie', 'compte'],
     /* « referencement » : l'agence de communication regle et PUBLIE ce que
        Google affiche (onglet Referencement). */
     droits: ['contenu', 'referencement'],

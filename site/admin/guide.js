@@ -73,6 +73,9 @@ const GD_RUBRIQUES = {
    `vues` : les rubriques concernées. Une nouveauté n'est montrée qu'aux
    profils qui ouvrent au moins l'une d'elles. */
 const GD_NOUVEAUTES = [
+  { id: '2026-12-01-4', date: '1er décembre 2026', titre: 'Les fiches des chambres pour la Communication',
+    vues: ['chambres'],
+    texte: 'Le profil Communication ouvre désormais l’onglet Chambres : choisissez une catégorie pour changer les photos de sa fiche, son texte et la photo de sa carte. Les prix restent réservés aux administrateurs.' },
   { id: '2026-12-01-3', date: '1er décembre 2026', titre: 'La carte de la chambre, sur deux pages',
     vues: ['chambres'],
     texte: 'La photo choisie pour la carte d’une chambre s’affiche désormais aussi sur la page Chambres & Suites, en plus de l’accueil. Rien d’autre à faire : « Publier » met les deux à jour.' },
@@ -162,7 +165,7 @@ function gdVisite(premiere) {
 const ROLE_RESUME = {
   admin: 'Vous avez accès à tout : les comptes de l’équipe, les prix et les réglages.',
   reception: 'Vous suivez les demandes des clients, les disponibilités et les chambres.',
-  communication: 'Vous animez le site : événements, promotions, campagnes, recrutement, articles et référencement.',
+  communication: 'Vous animez le site : événements, promotions, campagnes, fiches des chambres, recrutement, articles et référencement.',
   lecture: 'Vous consultez tout, sans rien modifier.',
 };
 
