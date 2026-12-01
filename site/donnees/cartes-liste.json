@@ -1,0 +1,35 @@
+{
+ "cartes": {
+  "chambre-mezzanine": {
+   "alt": "Chambre en Mezzanine",
+   "nom": "r-mezz2"
+  },
+  "chambre-standard": {
+   "alt": "La Chambre Standard",
+   "nom": "r-standard"
+  },
+  "deluxe-baldaquin": {
+   "alt": "Chambre Deluxe à lits à baldaquin",
+   "nom": "ig-baldaquin"
+  },
+  "deluxe-superieure": {
+   "alt": "Le lit à baldaquin et sa moustiquaire, devant les rideaux à motifs",
+   "nom": "r-dsup6"
+  },
+  "mezzanine-superieure": {
+   "alt": "Mezzanine Supérieure",
+   "nom": "r-mezzanine"
+  },
+  "suite-anglaise": {
+   "alt": "Le lit et le fauteuil coquille de la Suite Anglaise",
+   "nom": "r-anglaise7"
+  },
+  "suite-arabe": {
+   "alt": "La Suite Arabe",
+   "nom": "sa-main"
+  }
+ },
+ "hero": "sa-main",
+ "sizes": "(max-width:720px) 100vw, (max-width:1100px) 60vw, 700px",
+ "sizes_hero": "100vw"
+}

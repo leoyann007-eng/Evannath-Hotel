@@ -97,14 +97,14 @@ function fcContenu(slug) {
   const tuiles = f.photos.map((p, i) => `<li class="fc-tuile${!p.alt ? ' sans-alt' : ''}">
       <div class="fc-img"><img src="${ech(fcVignette(p))}" alt="" loading="lazy">
         <span class="fc-role${i === 0 ? ' ouv' : ''}">${i + 1} · ${FC_ROLE(i)}</span>
-        ${fcCle(p) === cleCarte ? '<span class="fc-accueil">Carte de l’accueil</span>' : ''}</div>
+        ${fcCle(p) === cleCarte ? '<span class="fc-accueil">Carte</span>' : ''}</div>
       <label class="fc-alt"><span>Description</span>
         <textarea rows="2" data-fc-alt="${i}" maxlength="160" placeholder="Ce que montre la photo"${dis}>${ech(p.alt)}</textarea></label>
       ${edit ? `<div class="fc-gestes">
         <button type="button" class="btn-ic" data-fc-bouge="${i}" data-sens="-1" title="Avancer"${i === 0 ? ' disabled' : ''}>${ic('chev')}</button>
         <button type="button" class="btn-ic" data-fc-bouge="${i}" data-sens="1" title="Reculer"${i === f.photos.length - 1 ? ' disabled' : ''}>${ic('chev')}</button>
         ${i ? `<button type="button" class="btn-ic" data-fc-ouv="${i}" title="Mettre en ouverture">${ic('etincelle')}</button>` : ''}
-        ${fcCle(p) !== cleCarte ? `<button type="button" class="btn-ic" data-fc-carte="${i}" title="Mettre sur la carte de l’accueil">${ic('bord')}</button>` : ''}
+        ${fcCle(p) !== cleCarte ? `<button type="button" class="btn-ic" data-fc-carte="${i}" title="Mettre sur la carte (accueil et Chambres &amp; Suites)">${ic('bord')}</button>` : ''}
         <button type="button" class="btn-ic danger" data-fc-retire="${i}" title="Retirer de la fiche"${f.photos.length <= 3 ? ' disabled' : ''}>${ic('poubelle')}</button>
       </div>` : ''}
     </li>`).join('');
@@ -126,7 +126,7 @@ function fcContenu(slug) {
       ${etat}</div>
     <div class="fc-carte-accueil">
       ${carte ? `<img src="${ech(fcVignette(carte))}" alt="">` : ''}
-      <div><b>La carte sur la page d’accueil</b>
+      <div><b>La carte de la chambre</b> — page d’accueil et page Chambres &amp; Suites
         <span>${f.carte ? 'Photo choisie : ' + ech(carte.alt || '') : 'Photo d’origine' + (carte ? ' : ' + ech(carte.alt || '') : '')}.
           Choisissez-en une autre avec le bouton ${ic('bord')} d’une photo ci-dessous.</span></div>
       ${f.carte && edit ? '<button type="button" class="btn mince" data-fc-carte-origine>Remettre celle d’origine</button>' : ''}

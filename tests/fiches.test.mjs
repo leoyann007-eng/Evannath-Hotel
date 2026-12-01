@@ -81,6 +81,13 @@ verifie('… la carte de l accueil prend la photo, avec ses variantes et sa larg
   && bloc.includes('alt="La salle à manger"') && bloc.includes('(max-width:720px) calc(100vw - 48px)') && JSON.stringify(ha.poses) === JSON.stringify([S]));
 verifie('… les autres cartes ne bougent pas', ha.html.replace(bloc, '') === accueil.replace(accueil.match(/<!--C:deluxe-superieure-->([\s\S]*?)<!--\/C:deluxe-superieure-->/)[1], ''));
 verifie('… une photo deposee aussi', /src="https:\/\/abc123[^"]+3-x\.jpg"/.test(F.appliquerAccueil(accueil, { [S]: { carte: { blob, alt: 'x' } } }, d).html));
+const liste = fs.readFileSync(path.join(SITE, 'chambres.html'), 'utf8');
+verifie('page Chambres & Suites : sans carte choisie, identique', F.appliquerListe(liste, {}, d).html === liste);
+verifie('… les sept cartes sont reperees', (liste.match(/<!--K:[a-z-]+-->/g) || []).length === 7);
+const hl = F.appliquerListe(liste, { [S]: avecCarte.objet }, d);
+const blocL = hl.html.match(/<!--K:deluxe-superieure-->([\s\S]*?)<!--\/K:deluxe-superieure-->/)[1];
+verifie('… la carte choisie s y pose aussi', /src="img\/opt\/r-dsup2\.jpg"/.test(blocL) && blocL.includes('alt="La salle à manger"')
+  && JSON.stringify(hl.poses) === JSON.stringify([S]));
 verifie('une carte sans description est refusee', F.nettoyerFiche(S, { photos: b.photos, carte: { nom: 'r-dsup2', alt: '' } }, d).manque.includes('carte'));
 verifie('une carte inconnue est refusee', F.nettoyerFiche(S, { photos: b.photos, carte: { nom: 'inconnue', alt: 'x' } }, d).manque.includes('carte'));
 
@@ -109,12 +116,13 @@ verifie('brouillon efface apres publication : le retour a l origine attend', JSO
 // ── 5. L'etape de deploiement ────────────────────────────────────────────
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'fiches-'));
 fs.mkdirSync(path.join(tmp, 'donnees'));
-for (const f of ['fiches-base.json', 'photos.json', 'cartes-base.json']) fs.copyFileSync(path.join(SITE, 'donnees', f), path.join(tmp, 'donnees', f));
-for (const s of slugs.concat('index')) fs.copyFileSync(path.join(SITE, s + '.html'), path.join(tmp, s + '.html'));
+for (const f of ['fiches-base.json', 'photos.json', 'cartes-base.json', 'cartes-liste.json']) fs.copyFileSync(path.join(SITE, 'donnees', f), path.join(tmp, 'donnees', f));
+for (const s of slugs.concat('index', 'chambres')) fs.copyFileSync(path.join(SITE, s + '.html'), path.join(tmp, s + '.html'));
 const pub = path.join(tmp, 'pub.json');
 fs.writeFileSync(pub, JSON.stringify({ id: 'x', t: '2026-12-01T00:00:00Z', par: 'Test', fiches: { [S]: { ...n.objet, carte: avecCarte.objet.carte } } }));
 const sortie = execFileSync('node', [path.join(SITE, 'api', '_seo_appliquer.js'), '--dossier', tmp, '--fiches', pub], { encoding: 'utf8' });
 verifie('le deploiement pose la fiche', fs.readFileSync(path.join(tmp, S + '.html'), 'utf8') === h, sortie);
+verifie('… et celle de la page Chambres & Suites', fs.readFileSync(path.join(tmp, 'chambres.html'), 'utf8') === hl.html);
 verifie('… et la carte de l accueil', fs.readFileSync(path.join(tmp, 'index.html'), 'utf8') === ha.html, sortie);
 verifie('… et ne touche pas les autres', fs.readFileSync(path.join(tmp, 'suite-arabe.html'), 'utf8') === page('suite-arabe'));
 verifie('… il le note', JSON.parse(fs.readFileSync(path.join(tmp, 'fiches-publication.json'), 'utf8')).id === 'x');
