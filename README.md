@@ -1576,7 +1576,18 @@ temps nous les conservons ») : c'est `DUREE_MOIS` dans `_demandes.js`.
 Tests : `node tests/demandes.test.mjs` (32 vérifications : enregistrement,
 doublon, robot, droits par profil, suivi, effacement).
 
-### Les relances automatiques (J1, J3, J7)
+### L'export Excel des demandes
+
+Onglet Demandes → « Exporter (Excel) » : la liste affichée (onglet, type,
+recherche), toutes les lignes, dans un vrai fichier `.xlsx` — en-tête figé,
+filtres, dates et montants reconnus par Excel, téléphones gardés en texte (le
+0 initial reste). Le fichier est fabriqué dans le navigateur par
+`site/admin/xlsx.js` (une archive ZIP écrite à la main, sans bibliothèque) :
+les données des clients ne passent par aucun service extérieur. Le serveur
+note chaque export au journal d'activité (action `demandes-export`, droit
+`demandes`). Test : `tests/xlsx.test.mjs`.
+
+## Les relances automatiques (J1, J3, J7)
 
 Préparées le 30 novembre 2026 ; **elles ne partent qu'une fois l'envoi
 d'e-mails branché.** Une tâche quotidienne (`/api/relances`, section `crons`

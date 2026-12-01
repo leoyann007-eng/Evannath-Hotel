@@ -73,6 +73,9 @@ const GD_RUBRIQUES = {
    `vues` : les rubriques concernées. Une nouveauté n'est montrée qu'aux
    profils qui ouvrent au moins l'une d'elles. */
 const GD_NOUVEAUTES = [
+  { id: '2026-12-01-5', date: '1er décembre 2026', titre: 'Exporter les demandes dans Excel',
+    vues: ['demandes'],
+    texte: 'Dans Demandes, le bouton « Exporter (Excel) » enregistre la liste affichée — avec l’onglet, le type et la recherche choisis — dans un fichier Excel. Chaque export est noté au journal d’activité : ce fichier contient les coordonnées des clients, rangez-le en lieu sûr.' },
   { id: '2026-12-01-4', date: '1er décembre 2026', titre: 'Les fiches des chambres pour la Communication',
     vues: ['chambres'],
     texte: 'Le profil Communication ouvre désormais l’onglet Chambres : choisissez une catégorie pour changer les photos de sa fiche, son texte et la photo de sa carte. Les prix restent réservés aux administrateurs.' },
