@@ -32,7 +32,7 @@ const GD_RUBRIQUES = {
     'Le calendrier des chambres : une ligne par chambre, un jour par colonne. Ce que vous saisissez ici est ce que le site annonce aux clients.',
     'Confirmez ou libérez une chambre retenue en ligne, ajoutez une réservation prise par téléphone, fermez une chambre pour travaux.'],
   chambres: ['Chambres',
-    'Les catégories que le site vend, et les chambres réelles de l’hôtel (leurs numéros).',
+    'Les chambres réelles de l’hôtel (leurs numéros), et les catégories que le site vend : leur prix, leurs photos et leur texte.',
     'Mettez une chambre hors service quand elle ne peut pas être louée ; le calendrier en tient compte.'],
   evenements: ['Événements',
     'Ce qui a une date : soirées, fêtes, rendez-vous du samedi. Ils s’affichent sur le site avec leur photo.',
@@ -73,6 +73,9 @@ const GD_RUBRIQUES = {
    `vues` : les rubriques concernées. Une nouveauté n'est montrée qu'aux
    profils qui ouvrent au moins l'une d'elles. */
 const GD_NOUVEAUTES = [
+  { id: '2026-12-01-1', date: '1er décembre 2026', titre: 'Les photos et le texte des fiches chambres',
+    vues: ['chambres'],
+    texte: 'Chambres → « Catégories, prix et fiches » → une catégorie : changez l’ordre des photos, la photo d’ouverture, déposez-en de nouvelles depuis l’ordinateur ou le téléphone, et modifiez le texte. « Enregistrer » garde un brouillon ; « Publier » met la fiche en ligne en une à deux minutes.' },
   { id: '2026-11-30-4', date: '30 novembre 2026', titre: 'Un guide de prise en main',
     vues: ['compte'],
     texte: 'Ce guide accueille chaque nouvel utilisateur et présente les nouveautés après une mise à jour. Vous le revoyez quand vous voulez depuis « Mon compte ».' },

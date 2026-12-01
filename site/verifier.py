@@ -602,6 +602,20 @@ def controler():
             pb.append((f, 'import.meta dans un .js : la fonction plante sur Vercel (passer en .mjs, '
                        'ou importer sans createRequire)'))
 
+    # Les fiches chambres : api/_fiches.js reecrit au deploiement les blocs
+    # <!--F:nom-->…<!--/F:nom-->. Un repere perdu dans build-chambres.py, et
+    # une modification publiee depuis l'administration ne s'afficherait pas.
+    try:
+        import json as _json
+        for slug in _json.load(io.open('donnees/fiches-base.json', encoding='utf-8')):
+            h = io.open(slug + '.html', encoding='utf-8').read()
+            manque = [n for n in ('hero', 'vph', 'recit', 'duo', 'galerie', 'preload')
+                      if h.count('<!--F:%s-->' % n) != 1 or h.count('<!--/F:%s-->' % n) != 1]
+            if manque:
+                pb.append((slug + '.html', 'reperes de fiche absents ou doubles : ' + ', '.join(manque)))
+    except FileNotFoundError:
+        pb.append(('donnees/fiches-base.json', 'absent : relancer build-chambres.py'))
+
     print('%d pages controlees' % len(pages))
     if pb:
         print('%d anomalie(s) :' % len(pb))

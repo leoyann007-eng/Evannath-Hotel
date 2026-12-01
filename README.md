@@ -1616,6 +1616,36 @@ Tant qu'il manque l'une d'elles, l'onglet Demandes l'annonce et rien ne part.
 
 Tests : `node tests/relances.test.mjs` (31 vérifications).
 
+## Les fiches des chambres modifiées depuis l'administration
+
+Chambres → « Catégories, prix et fiches » → une catégorie. On y change les
+**photos** (ordre, photo d'ouverture, retrait, description, ajout d'une photo
+du site ou dépôt depuis l'ordinateur/le téléphone) et le **récit** (titre et
+trois paragraphes, en français et en anglais). Droit `contenu`.
+
+**Le chemin est celui du Référencement** : « Enregistrer » garde un brouillon
+(`d.fiches.brouillons`), « Publier » en fait un instantané daté et demande un
+déploiement (`SEO_DEPLOY_HOOK`). Au déploiement, `api/_seo_appliquer.js`
+réécrit dans la copie servie les blocs `<!--F:hero-->`, `vph`, `recit`, `duo`,
+`galerie` et `preload` que `build-chambres.py` pose dans chaque fiche
+(`api/_fiches.js`). Le dépôt ne change pas.
+
+- **Le balisage reproduit celui du générateur à l'octet près** :
+  `tests/fiches.test.mjs` vérifie qu'une fiche sans modification redonne la
+  page d'origine. Toute retouche de ces blocs dans `build-chambres.py` doit
+  se refaire dans `_fiches.js` (le test le signale).
+- `build-chambres.py` écrit `donnees/fiches-base.json` (l'origine) et
+  `donnees/photos.json` (chaque photo de `img/opt`, ses dimensions et ses
+  variantes).
+- **Les photos déposées** sont réduites dans le navigateur (640, 1024 et
+  1600 px, JPEG) puis rangées dans Vercel Blob (`evannath/chambres/`). Une
+  photo retirée d'une fiche n'est pas effacée du Blob.
+- **L'anglais** : le dictionnaire `EN` d'une page est dans un script signé par
+  la CSP et ne peut pas changer au déploiement. Un texte modifié porte donc
+  sa traduction dans `data-en`, que `LANG_JS` lit en priorité.
+- Ne changent pas (encore) : le nom, la capacité, les équipements, les cartes
+  de l'accueil et de la page Chambres, et les photos du balisage schema.org.
+
 ## Le guide de prise en main et les nouveautés (administration)
 
 `site/admin/guide.js`. À la **première connexion** d'un utilisateur, une

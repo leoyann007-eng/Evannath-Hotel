@@ -434,9 +434,9 @@ for c in CHAMBRES:
 
     b = [header('#reserver', 'Réserver'), drawer('index.html#chambres'), """
 <section class="fhero">
-  <picture><source srcset="img/opt/%s.webp" type="image/webp">
-    <img loading="eager" fetchpriority="high" src="img/opt/%s.jpg" alt="%s"></picture>
-  <button type="button" class="fhero-tout voir-photos"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 00-2.8 0L6 21"/></svg><span data-t="vph">Voir les %d photos</span></button>
+  <!--F:hero--><picture><source srcset="img/opt/%s.webp" type="image/webp">
+    <img loading="eager" fetchpriority="high" src="img/opt/%s.jpg" alt="%s"></picture><!--/F:hero-->
+  <button type="button" class="fhero-tout voir-photos"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 00-2.8 0L6 21"/></svg><!--F:vph--><span data-t="vph">Voir les %d photos</span><!--/F:vph--></button>
   <a class="fhero-bas" href="#fiche" aria-label="Découvrir la chambre"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8l8 8 8-8"/></svg></a>
 </section>
 
@@ -468,18 +468,18 @@ for c in CHAMBRES:
 <section class="wrap frecit">
   <div class="reveal">
     <span class="eyebrow" data-t="ebr">La chambre</span>
-    <h2 data-t="ttl">%s</h2>
+    <!--F:recit--><h2 data-t="ttl">%s</h2>
     <p data-t="pa1">%s</p>
     <p data-t="pa2">%s</p>
-    <p data-t="pa3">%s</p>
+    <p data-t="pa3">%s</p><!--/F:recit-->
     <a class="btn btn-solid" href="#reserver" data-t="vdi">Vérifier les disponibilités</a>
   </div>
-  <div class="fduo reveal">
+  <div class="fduo reveal"><!--F:duo-->
     <picture><source srcset="img/opt/%s.webp" type="image/webp">
       <img class="g" loading="lazy" src="img/opt/%s.jpg" alt="%s" data-lb="1"></picture>
     <picture><source srcset="img/opt/%s.webp" type="image/webp">
       <img class="p" loading="lazy" src="img/opt/%s.jpg" alt="%s" data-lb="2"></picture>
-  </div>
+  <!--/F:duo--></div>
 </section>
 
 <section class="wrap fequip reveal">
@@ -501,6 +501,7 @@ for c in CHAMBRES:
     b.append("""  </div>
 </section>
 """)
+    b.append('<!--F:galerie-->')
     if forme != 'vide':
         b.append("""
 <section class="wrap fgal-tete reveal">
@@ -528,6 +529,7 @@ for c in CHAMBRES:
     if forme != 'vide':
         b.append("""<div class="wrap fgal-bas"><button type="button" class="btn voir-photos" data-t="vph">Voir les %d photos</button></div>
 """ % len(ph))
+    b.append('<!--/F:galerie-->')
 
     # Pas d'avis client ici, ni de liste « inclus » ou « conditions » : la
     # carte des equipements et le volet de reservation les disent deja.
@@ -767,3 +769,49 @@ var EN={''' % (c['prix'], c['slug']) + EN_NAV + _en_dict(c) + '};\n\n' + LANG_JS
     print('  %-26s %s FCFA' % (c['slug'] + '.html', fmt(c['prix'])))
 
 print('%d fiches chambres generees' % len(CHAMBRES))
+
+
+# --- Ce que l'administration peut modifier (onglet Chambres, « La fiche ») ---
+#
+# Deux fichiers, lus par api/_fiches.js :
+#   donnees/fiches-base.json : pour chaque fiche, les photos et les textes
+#     tels que ce generateur les ecrit — l'etat « d'origine » que l'onglet
+#     montre, et vers lequel « Revenir a l'origine » ramene.
+#   donnees/photos.json : chaque photo du site, ses dimensions et ses
+#     variantes. Au deploiement, _fiches.js reecrit les blocs <!--F:…-->
+#     des fiches avec EXACTEMENT le balisage que ce generateur produit
+#     (tests/fiches.test.mjs le verifie, fiche par fiche).
+import os as _os_f
+from _chrome import _variantes, _taille
+
+_base = {}
+for c in CHAMBRES:
+    e = _chambres_en.EN[c['slug']]
+    _base[c['slug']] = dict(
+        nom=c['nom'].replace('&amp;', '&'),
+        titre=c['titre'].replace('<br>', ' '), p1=c['p1'], p2=c['p2'], p3=c['p3'],
+        en=dict(titre=e['titre'].replace('<br>', ' '), p1=e['p1'], p2=e['p2'], p3=e['p3']),
+        photos=[dict(nom=n, alt=a) for (n, a, _cap) in c['photos']],
+        suite=c['slug'].startswith('suite'))
+io.open('donnees/fiches-base.json', 'w', encoding='utf-8').write(
+    json.dumps(_base, ensure_ascii=False, indent=1, sort_keys=True) + '\n')
+
+_photos = {}
+import re as _re_f
+for f in sorted(_os_f.listdir('img/opt')):
+    nom, ext = _os_f.path.splitext(f)
+    # Les variantes (-640, -1024, -1600) et les vignettes (-v) ne sont pas
+    # des photos a part : on ne garde que les originaux qui ont leur WebP.
+    if ext != '.jpg' or nom.endswith('-v') or _re_f.search(r'-\d{3,4}$', nom):
+        continue
+    if not _os_f.path.exists('img/opt/%s.webp' % nom):
+        continue
+    t = _taille(nom, 'jpg')
+    if not t:
+        continue
+    _photos[nom] = dict(w=t[0], h=t[1],
+                        jpg=[[w, p] for w, p in _variantes(nom, 'jpg')],
+                        webp=[[w, p] for w, p in _variantes(nom, 'webp')])
+io.open('donnees/photos.json', 'w', encoding='utf-8').write(
+    json.dumps(_photos, ensure_ascii=False, separators=(',', ':'), sort_keys=True) + '\n')
+print('%d photos au catalogue des fiches' % len(_photos))

@@ -33,6 +33,7 @@
 const fs = require('fs');
 const path = require('path');
 const seo = require('./_seo.js');
+const fiches = require('./_fiches.js');
 
 function argument(nom) {
   const i = process.argv.indexOf('--' + nom);
@@ -107,7 +108,25 @@ async function publicationDuMagasin() {
   if (doc.mode === 'memoire') return { pub: null, note: 'aucun magasin configuré' };
   const l = await doc.lire();
   if (!l.ok) return { panne: l.panne || 'lecture impossible' };
-  return { pub: seo.derniere(l.d && l.d.seo) };
+  return { pub: seo.derniere(l.d && l.d.seo), fiches: fiches.derniere(l.d && l.d.fiches) };
+}
+
+/** Pose la publication des fiches chambres (onglet Chambres). Voir _fiches.js. */
+function appliquerFiches(dossier, pub) {
+  const lignes = [];
+  const d = fiches.donnees(dossier);
+  for (const [slug, f] of Object.entries((pub && pub.fiches) || {})) {
+    if (!/^[a-z0-9-]{1,60}$/.test(slug) || !d.base[slug]) continue;
+    const fichier = path.join(dossier, slug + '.html');
+    if (!fs.existsSync(fichier)) { lignes.push('  ' + slug + ' : page absente, ignorée'); continue; }
+    const avant = fs.readFileSync(fichier, 'utf8');
+    const { html, poses } = fiches.appliquerPage(avant, slug, f, d);
+    if (poses.length < 6) lignes.push('  ' + slug + ' : repères incomplets (' + poses.join(', ') + ')');
+    if (html !== avant) { fs.writeFileSync(fichier, html); lignes.push('  ' + slug + ' : fiche posée'); }
+  }
+  fs.writeFileSync(path.join(dossier, 'fiches-publication.json'),
+    JSON.stringify(pub ? { id: pub.id, t: pub.t, par: pub.par } : {}));
+  return lignes;
 }
 
 async function principal() {
@@ -119,8 +138,11 @@ async function principal() {
     return 1;
   }
   const dossier = argument('dossier') || preparerPublic(path.join(__dirname, '..'));
-  let pub;
-  if (argument('instantane')) {
+  let pub, pubFiches = null;
+  if (argument('fiches')) pubFiches = JSON.parse(fs.readFileSync(argument('fiches'), 'utf8'));
+  if (argument('instantane') || pubFiches) {
+    if (pubFiches) for (const l of appliquerFiches(dossier, pubFiches)) console.log(l);
+    if (!argument('instantane')) return 0;
     pub = JSON.parse(fs.readFileSync(argument('instantane'), 'utf8'));
   } else {
     const r = await publicationDuMagasin();
@@ -133,6 +155,11 @@ async function principal() {
       }
       console.error('Aperçu : les pages partent telles que le site les écrit.');
       return 0;
+    }
+    pubFiches = r.fiches || null;
+    if (pubFiches) {
+      console.log('Fiches chambres : publication du ' + pubFiches.t + ' par ' + pubFiches.par + ' posée.');
+      for (const l of appliquerFiches(dossier, pubFiches)) console.log(l);
     }
     if (!r.pub) { console.log('Référencement : rien de publié (' + (r.note || 'aucune publication') + ').'); return 0; }
     pub = r.pub;
@@ -150,4 +177,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { appliquer, preparerPublic };
+module.exports = { appliquer, appliquerFiches, preparerPublic };

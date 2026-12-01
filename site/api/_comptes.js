@@ -89,6 +89,8 @@ function droitRequis(action, type) {
        demande deja le droit, pas seulement les modifier. La Communication et
        la Lecture seule n'y ont pas acces. */
     demandes: 'demandes', 'demande-maj': 'demandes', 'relance-apercu': 'demandes',
+    // Les fiches des chambres : du contenu du site, comme les evenements.
+    fiche: 'contenu', 'publier-fiches': 'contenu', 'televerser-photo': 'contenu',
   }[action] || null;
 }
 const peut = (role, droit) => !!(ROLES[role] && ROLES[role].droits.includes(droit));

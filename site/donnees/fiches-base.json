@@ -1,0 +1,258 @@
+{
+ "chambre-mezzanine": {
+  "en": {
+   "p1": "The mezzanine is a duplex: you live downstairs and sleep upstairs. A wooden stair climbs to a raised sleeping area, under exposed rafters.",
+   "p2": "It is the room of young couples and of anyone who likes volume. The open ceiling changes the feel entirely compared with a conventional room.",
+   "p3": "Two guests, no more — the mezzanine is lived in as a pair or not at all.",
+   "titre": "A volume under the rafters"
+  },
+  "nom": "Chambre en Mezzanine",
+  "p1": "La mezzanine est un duplex : on vit en bas, on dort en haut. L'escalier de bois monte vers un coin nuit surélevé, sous la charpente apparente.",
+  "p2": "C'est la chambre des jeunes couples et de ceux qui aiment les volumes. Le plafond ouvert change complètement la sensation par rapport à une chambre classique.",
+  "p3": "Deux personnes, pas plus — la mezzanine se vit à deux ou pas du tout.",
+  "photos": [
+   {
+    "alt": "Chambre en Mezzanine",
+    "nom": "r-mezz2"
+   },
+   {
+    "alt": "L'escalier de la mezzanine",
+    "nom": "gal-ch-mezz"
+   },
+   {
+    "alt": "Salle de bain",
+    "nom": "gal-ch-bain"
+   }
+  ],
+  "suite": false,
+  "titre": "Un volume sous charpente"
+ },
+ "chambre-standard": {
+  "en": {
+   "p1": "This is the room we sell most, and the one guests mention most often afterwards. A queen bed, air conditioning, a private shower room, and a shared terrace opening onto the garden. Nothing superfluous, nothing missing.",
+   "p2": "It suits a couple passing through, a business traveller, anyone who comes to sleep between two days on the lagoon. Breakfast is included, as in every one of our categories.",
+   "p3": "It is also the room of the Week-End Intense package at 155,000 F: two nights, two breakfasts, drinks, dinner, and a jet-ski outing or lagoon cruise.",
+   "titre": "The essentials, done properly"
+  },
+  "nom": "Chambre Standard",
+  "p1": "C'est la chambre que nous vendons le plus, et celle dont on nous reparle le plus souvent. Un lit queen, la climatisation, une salle d'eau privative, une terrasse partagée qui donne sur le jardin. Rien de superflu, rien qui manque.",
+  "p2": "Elle convient à un couple de passage, à un voyageur d'affaires, à qui vient dormir entre deux journées de lagune. Le petit-déjeuner est compris, comme dans toutes nos catégories.",
+  "p3": "C'est aussi la chambre du Week-End Intense, notre forfait à 155 000 F : deux nuits, deux petits-déjeuners, un apéro, un dîner et une sortie jet ski ou balade lagunaire.",
+  "photos": [
+   {
+    "alt": "La Chambre Standard",
+    "nom": "r-standard"
+   },
+   {
+    "alt": "Coin bureau et miroir soleil",
+    "nom": "gal-ch-bureau"
+   },
+   {
+    "alt": "Salle de bain",
+    "nom": "gal-ch-bain"
+   }
+  ],
+  "suite": false,
+  "titre": "L'essentiel, fait comme il faut"
+ },
+ "deluxe-baldaquin": {
+  "en": {
+   "p1": "The four-poster beds are what guests photograph most. Dark wood, white drapes, light filtered in the morning — the room has a character the standard categories do not.",
+   "p2": "A lounge area completes the room, and the terrace opens onto the garden. This is the first step where you stop sleeping in a room and start living in it.",
+   "p3": "Fifteen thousand francs separate this room from the Standard. It is the best value on our whole rate card.",
+   "titre": "Dark wood and light drapes"
+  },
+  "nom": "Deluxe · lits à baldaquin",
+  "p1": "Les lits à baldaquin sont ce que les clients photographient le plus. Bois sombre, voilages blancs, lumière filtrée le matin — la chambre a un caractère que les catégories standard n'ont pas.",
+  "p2": "Un coin salon complète la pièce, et la terrasse ouvre sur le jardin. C'est le premier palier où l'on cesse de dormir dans une chambre pour commencer à y vivre.",
+  "p3": "Quinze mille francs séparent cette chambre de la Standard. C'est le meilleur rapport de toute notre grille.",
+  "photos": [
+   {
+    "alt": "Chambre Deluxe à lits à baldaquin",
+    "nom": "ig-baldaquin"
+   },
+   {
+    "alt": "Coin salon et plantes",
+    "nom": "gal-ch-salon"
+   },
+   {
+    "alt": "Salle de bain",
+    "nom": "gal-ch-bain"
+   }
+  ],
+  "suite": false,
+  "titre": "Bois sombre et voilages clairs"
+ },
+ "deluxe-superieure": {
+  "en": {
+   "p1": "The same four-poster beds, but the room gains a private dining room. The patterned curtains give it its character — they are what you notice on the way in.",
+   "p2": "Three guests fit without crowding one another. It is our choice for a family with one child, or for a longer stay where you like to take breakfast in your own room.",
+   "p3": "The dining room makes the difference for anyone staying more than three nights.",
+   "titre": "The Deluxe, more generous"
+  },
+  "nom": "Deluxe Supérieure",
+  "p1": "Mêmes lits à baldaquin, mais la pièce s'agrandit d'une salle à manger privative. Les rideaux à motifs donnent à la chambre son caractère — ce sont eux qu'on remarque en entrant.",
+  "p2": "Trois personnes y tiennent sans se gêner. C'est notre choix pour une famille avec un enfant, ou pour un séjour long où l'on aime prendre le petit-déjeuner chez soi.",
+  "p3": "La salle à manger fait la différence pour qui reste plus de trois nuits.",
+  "photos": [
+   {
+    "alt": "Le lit à baldaquin et sa moustiquaire, devant les rideaux à motifs",
+    "nom": "r-dsup6"
+   },
+   {
+    "alt": "La table en bois de la salle à manger privative",
+    "nom": "r-dsup2"
+   },
+   {
+    "alt": "La piscine et le jacuzzi vus du balcon de la Deluxe Supérieure",
+    "nom": "r-dsup1"
+   },
+   {
+    "alt": "Serviettes roulées posées sur le lit",
+    "nom": "r-dsup7"
+   },
+   {
+    "alt": "Miroir soleil en rotin tressé",
+    "nom": "r-dsup3"
+   },
+   {
+    "alt": "La douche à effet pluie de la Deluxe Supérieure",
+    "nom": "r-dsup4"
+   },
+   {
+    "alt": "La télévision murale et la climatisation de la chambre",
+    "nom": "r-dsup8"
+   }
+  ],
+  "suite": false,
+  "titre": "La Deluxe, en plus généreux"
+ },
+ "mezzanine-superieure": {
+  "en": {
+   "p1": "The same idea, with more room: a full lounge area downstairs, upgraded fittings, and above all a private terrace that exists in no other category at this rate.",
+   "p2": "Four guests stay comfortably — it is our most requested family room after the Arabian Suite.",
+   "p3": "It is also the room of the Honeymoon package at 340,000 F: two nights, the room dressed before you arrive, breakfasts included.",
+   "titre": "The mezzanine, on a larger scale"
+  },
+  "nom": "Mezzanine Supérieure",
+  "p1": "Même principe, plus d'espace : un coin salon complet en bas, des équipements renforcés, et surtout une terrasse privative qui n'existe dans aucune autre catégorie à ce tarif.",
+  "p2": "Quatre personnes y logent confortablement — c'est notre chambre familiale la plus demandée après la Suite Arabe.",
+  "p3": "C'est aussi la chambre du forfait Lune de Miel à 340 000 F : deux nuits, la chambre décorée avant votre arrivée, les petits-déjeuners compris.",
+  "photos": [
+   {
+    "alt": "Mezzanine Supérieure",
+    "nom": "r-mezzanine"
+   },
+   {
+    "alt": "L'escalier et le coin nuit",
+    "nom": "gal-ch-mezz"
+   },
+   {
+    "alt": "Le coin salon",
+    "nom": "gal-ch-salon"
+   }
+  ],
+  "suite": false,
+  "titre": "La mezzanine, en plus grand"
+ },
+ "suite-anglaise": {
+  "en": {
+   "p1": "This is the first category looking straight onto the Aby lagoon and the pool. The aspect does the rest: from five in the afternoon, the light comes through the bay window and stays.",
+   "p2": "The elegance here is quiet — restrained materials, a separate lounge, nothing shouting. The suite suits those who come for the calm rather than the party.",
+   "p3": "If you remember one thing: this is where the finest sunset on the estate is seen from.",
+   "titre": "The view, then the sunset"
+  },
+  "nom": "Suite Anglaise",
+  "p1": "C'est la première catégorie qui donne directement sur la lagune Aby et sur la piscine. L'exposition fait le reste : à partir de dix-sept heures, la lumière entre par la baie et ne repart plus.",
+  "p2": "L'élégance y est feutrée — matériaux sobres, salon séparé, rien qui crie. La suite plaît à ceux qui viennent pour le calme plutôt que pour la fête.",
+  "p3": "Si vous ne deviez retenir qu'une chose : c'est d'ici qu'on voit le meilleur coucher de soleil du domaine.",
+  "photos": [
+   {
+    "alt": "Le lit et le fauteuil coquille de la Suite Anglaise",
+    "nom": "r-anglaise7"
+   },
+   {
+    "alt": "Le lit et le coin bureau de la Suite Anglaise",
+    "nom": "r-anglaise3"
+   },
+   {
+    "alt": "Le coin salon de la Suite Anglaise",
+    "nom": "r-anglaise6"
+   },
+   {
+    "alt": "Le lit de la Suite Anglaise, côté baie vitrée",
+    "nom": "r-anglaise4"
+   },
+   {
+    "alt": "La salle à manger privative de la Suite Anglaise",
+    "nom": "r-anglaise5"
+   },
+   {
+    "alt": "Peignoirs et serviettes posés sur le lit de la Suite Anglaise",
+    "nom": "r-anglaise8"
+   },
+   {
+    "alt": "Statuette blanche sur une console en bois massif",
+    "nom": "r-anglaise9"
+   },
+   {
+    "alt": "La douche à effet pluie de la Suite Anglaise",
+    "nom": "r-anglaise10"
+   },
+   {
+    "alt": "Le salon et la salle à manger de la suite",
+    "nom": "r-anglaise2"
+   },
+   {
+    "alt": "La Suite Anglaise, vue depuis l'entrée",
+    "nom": "r-anglaise"
+   },
+   {
+    "alt": "Le coffre-fort à code de la suite",
+    "nom": "r-anglaise11"
+   },
+   {
+    "alt": "Coussin au motif tissé sur le lit",
+    "nom": "r-anglaise12"
+   }
+  ],
+  "suite": true,
+  "titre": "La vue, puis le couchant"
+ },
+ "suite-arabe": {
+  "en": {
+   "p1": "This is the largest of our seven categories, and the only one with two separate bedrooms. The Moorish decor — carved wood, arches, embroidered textiles — was composed piece by piece with local craftspeople, in the spirit that guides the whole property.",
+   "p2": "Two couples, a family with older children, or a group of friends: the suite absorbs six guests without anyone getting in anyone's way. The private lounge serves as the shared living room, and each bedroom keeps its own shower room.",
+   "p3": "It is the category most requested for honeymoons and birthdays. It goes quickly in the dry season — from December to March, book several weeks ahead.",
+   "titre": "Two bedrooms, a lounge, a dedicated service"
+  },
+  "nom": "Suite Arabe",
+  "p1": "C'est la plus grande de nos sept catégories, et la seule à proposer deux chambres séparées. Le décor arabo-andalou — bois sculpté, arcades, textiles brodés — a été composé pièce par pièce avec des artisans locaux, dans l'esprit qui guide tout l'établissement.",
+  "p2": "Deux couples, une famille avec enfants grands, ou un groupe d'amis : la suite absorbe six personnes sans que personne ne se marche dessus. Le salon privatif sert de pièce de vie commune, et chaque chambre garde sa salle d'eau.",
+  "p3": "C'est la catégorie la plus demandée pour les lunes de miel et les anniversaires. Elle part vite en saison sèche — de décembre à mars, prévoyez plusieurs semaines à l'avance.",
+  "photos": [
+   {
+    "alt": "La Suite Arabe",
+    "nom": "sa-main"
+   },
+   {
+    "alt": "La seconde chambre, textiles wax et accès balcon",
+    "nom": "sa-chambre2"
+   },
+   {
+    "alt": "Salle de bain et miroir soleil",
+    "nom": "sa-bain"
+   },
+   {
+    "alt": "Coin salon et espace de repos",
+    "nom": "sa-salon"
+   },
+   {
+    "alt": "Terrasse ombragée",
+    "nom": "sa-terrasse"
+   }
+  ],
+  "suite": true,
+  "titre": "Deux chambres, un salon, un service dédié"
+ }
+}
