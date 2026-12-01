@@ -47,15 +47,16 @@ let CACHE = null;
 function donnees(dossier) {
   if (!dossier) {
     if (!CACHE) {
-      let base = {}, photos = {};
+      let base = {}, photos = {}, cartes = {};
       try { base = require('../donnees/fiches-base.json'); } catch (e) { /* pas encore genere */ }
       try { photos = require('../donnees/photos.json'); } catch (e) { /* idem */ }
-      CACHE = { base, photos };
+      try { cartes = require('../donnees/cartes-base.json'); } catch (e) { /* idem */ }
+      CACHE = { base, photos, cartes };
     }
     return CACHE;
   }
   const lire = (f) => { try { return JSON.parse(fs.readFileSync(path.join(dossier, 'donnees', f), 'utf8')); } catch (e) { return {}; } };
-  return { base: lire('fiches-base.json'), photos: lire('photos.json') };
+  return { base: lire('fiches-base.json'), photos: lire('photos.json'), cartes: lire('cartes-base.json') };
 }
 
 // ── Le nettoyage de ce que l'onglet envoie ─────────────────────────────────
@@ -104,6 +105,13 @@ function nettoyerFiche(slug, e, { base, photos: catalogue } = donnees()) {
   if (o.photos.length < LIMITES.minPhotos) {
     return { objet: null, manque: ['photos'],
       message: 'Il faut au moins ' + LIMITES.minPhotos + ' photos : l’ouverture et les deux photos du récit.' };
+  }
+  /* La photo de la carte de l'accueil : une des photos de la fiche, ou
+     rien (la photo d'origine). */
+  if (e.carte) {
+    o.carte = nettoyerPhoto(e.carte, catalogue);
+    if (!o.carte) return { objet: null, manque: ['carte'], message: 'La photo de la carte de l’accueil n’est pas reconnue.' };
+    if (!o.carte.alt) return { objet: null, manque: ['carte'], message: 'La photo de la carte de l’accueil n’a pas de description.' };
   }
   const sansAlt = o.photos.findIndex((p) => !p.alt);
   if (sansAlt >= 0) {
@@ -240,6 +248,33 @@ function appliquerPage(html, slug, fiche, d = donnees()) {
   return { html: out, poses };
 }
 
+// ── Les cartes de chambres de l'accueil ──────────────────────────────────
+/* Le <picture> d'une carte, comme build-index.py l'ecrit (gabarit, puis
+   dimensionner et responsive avec SIZES_CARTES). `photo` : la photo
+   choisie, ou null pour celle d'origine. */
+function blocCarte(slug, photo, d = donnees()) {
+  const c = (d.cartes && d.cartes.cartes || {})[slug];
+  if (!c) return null;
+  const p = photo || { nom: c.nom, alt: c.alt };
+  const i = infos(p, d.photos);
+  if (!i) return null;
+  const q = picture(i, d.cartes.sizes, ' loading="lazy" ', ' alt="' + echappe(p.alt) + '">');
+  return '<picture>' + (q.source ? '\n        ' + q.source : '') + '\n        ' + q.img + '</picture>';
+}
+
+/** Reecrit les cartes de l'accueil d'apres les fiches publiees. Rend { html, poses }. */
+function appliquerAccueil(html, fiches, d = donnees()) {
+  const poses = [];
+  const out = html.replace(/(<!--C:([a-z-]+)-->)[\s\S]*?(<!--\/C:\2-->)/g, (m, a, slug, z) => {
+    const f = (fiches || {})[slug];
+    const v = blocCarte(slug, f && f.carte ? f.carte : null, d);
+    if (v === null) return m;
+    if (f && f.carte) poses.push(slug);
+    return a + v + z;
+  });
+  return { html: out, poses };
+}
+
 // ── Brouillons et publications (d.fiches) ──────────────────────────────────
 const empreinte = (x) => JSON.stringify(x || null);
 function derniere(fiches) {
@@ -259,5 +294,5 @@ function ajouterPublication(fiches, pub) {
   return pub;
 }
 
-module.exports = { LIMITES, nettoyerFiche, complete, blocs, appliquerPage, donnees, enAttente,
+module.exports = { LIMITES, nettoyerFiche, complete, blocs, appliquerPage, blocCarte, appliquerAccueil, donnees, enAttente,
   instantane, ajouterPublication, derniere, BLOB };

@@ -240,3 +240,17 @@ html = html.replace('{{MAIL}}', MAIL)
 assert '{{' not in html, 'un placeholder n a pas ete remplace'
 io.open('index.html', 'w', encoding='utf-8').write(mesurer(html.replace('</body>', JS_BANDEAU + '</body>')))
 print('index.html            ok')
+
+# Les photos des cartes de chambres, pour l'administration : chaque fiche
+# peut choisir la sienne (api/_fiches.js, blocs <!--C:slug--> ci-dessus).
+# On ecrit la photo d'origine et son texte alternatif, et la declaration
+# de largeur, pour reproduire le balisage a l'identique.
+import json as _json_c
+import re as _re_c
+_cartes = {}
+for _m in _re_c.finditer(r'<!--C:([a-z-]+)--><picture>[\s\S]*?src="img/opt/([\w-]+)\.jpg"[^>]*?alt="([^"]*)"',
+                         io.open('index-template.html', encoding='utf-8').read()):
+    _cartes[_m.group(1)] = dict(nom=_m.group(2), alt=_m.group(3))
+assert len(_cartes) == 7, 'cartes de chambres : %d reperes au lieu de 7' % len(_cartes)
+io.open('donnees/cartes-base.json', 'w', encoding='utf-8').write(
+    _json_c.dumps(dict(cartes=_cartes, sizes=SIZES_CARTES), ensure_ascii=False, indent=1, sort_keys=True) + '\n')

@@ -18,11 +18,9 @@ const FC_TAILLES = [640, 1024, 1600];
 async function fcCharger() {
   if (FC.charge) return;
   FC.charge = true;
-  const [b, p] = await Promise.all([
-    fetch('/donnees/fiches-base.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : {})).catch(() => ({})),
-    fetch('/donnees/photos.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : {})).catch(() => ({})),
-  ]);
-  FC.base = b; FC.cat = p;
+  const lire = (f) => fetch('/donnees/' + f, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+  const [b, p, c] = await Promise.all([lire('fiches-base.json'), lire('photos.json'), lire('cartes-base.json')]);
+  FC.base = b; FC.cat = p; FC.cartes = (c && c.cartes) || {};
   if (VUE === 'chambres') rendre();
 }
 
@@ -53,6 +51,8 @@ function fcCopie(slug) {
     titre: v(f.titre, b.titre), p1: v(f.p1, b.p1), p2: v(f.p2, b.p2), p3: v(f.p3, b.p3),
     en: { titre: v(en.titre, b.en.titre), p1: v(en.p1, b.en.p1), p2: v(en.p2, b.en.p2), p3: v(en.p3, b.en.p3) },
     photos: structuredClone(f.photos && f.photos.length ? f.photos : b.photos),
+    /* La photo de la carte de l'accueil : null = celle d'origine. */
+    carte: f.carte ? structuredClone(f.carte) : null,
     modifie: false,
   };
   return FC.travail[slug];
@@ -65,6 +65,11 @@ function fcVignette(p) {
   const v = c && c.jpg.find((x) => x[0] <= 700);
   return '/' + (v ? v[1] : 'img/opt/' + p.nom + '.jpg');
 }
+
+/* Une photo, reconnue a son nom ou a son adresse. */
+const fcCle = (p) => (p ? (p.nom ? 'n:' + p.nom : 'b:' + p.blob.jpg[p.blob.jpg.length - 1][1]) : '');
+/* La photo de la carte : celle choisie, sinon celle d'origine. */
+const fcCarte = (slug, f) => f.carte || (FC.cartes && FC.cartes[slug]) || null;
 
 const FC_ROLE = (i) => (i === 0 ? 'Ouverture' : i < 3 ? 'Récit' : 'Galerie');
 
@@ -88,15 +93,18 @@ function fcContenu(slug) {
     : '<span class="etat dort">Version d’origine</span>';
   const dis = edit ? '' : ' disabled';
 
+  const carte = fcCarte(slug, f), cleCarte = fcCle(carte);
   const tuiles = f.photos.map((p, i) => `<li class="fc-tuile${!p.alt ? ' sans-alt' : ''}">
       <div class="fc-img"><img src="${ech(fcVignette(p))}" alt="" loading="lazy">
-        <span class="fc-role${i === 0 ? ' ouv' : ''}">${i + 1} · ${FC_ROLE(i)}</span></div>
+        <span class="fc-role${i === 0 ? ' ouv' : ''}">${i + 1} · ${FC_ROLE(i)}</span>
+        ${fcCle(p) === cleCarte ? '<span class="fc-accueil">Carte de l’accueil</span>' : ''}</div>
       <label class="fc-alt"><span>Description</span>
         <textarea rows="2" data-fc-alt="${i}" maxlength="160" placeholder="Ce que montre la photo"${dis}>${ech(p.alt)}</textarea></label>
       ${edit ? `<div class="fc-gestes">
         <button type="button" class="btn-ic" data-fc-bouge="${i}" data-sens="-1" title="Avancer"${i === 0 ? ' disabled' : ''}>${ic('chev')}</button>
         <button type="button" class="btn-ic" data-fc-bouge="${i}" data-sens="1" title="Reculer"${i === f.photos.length - 1 ? ' disabled' : ''}>${ic('chev')}</button>
         ${i ? `<button type="button" class="btn-ic" data-fc-ouv="${i}" title="Mettre en ouverture">${ic('etincelle')}</button>` : ''}
+        ${fcCle(p) !== cleCarte ? `<button type="button" class="btn-ic" data-fc-carte="${i}" title="Mettre sur la carte de l’accueil">${ic('bord')}</button>` : ''}
         <button type="button" class="btn-ic danger" data-fc-retire="${i}" title="Retirer de la fiche"${f.photos.length <= 3 ? ' disabled' : ''}>${ic('poubelle')}</button>
       </div>` : ''}
     </li>`).join('');
@@ -116,6 +124,13 @@ function fcContenu(slug) {
       <p class="aide">La première ouvre la page, les deux suivantes accompagnent le texte, les autres
         forment la galerie. ${f.photos.length} photo${f.photos.length > 1 ? 's' : ''} (3 au moins, 20 au plus).</p></div>
       ${etat}</div>
+    <div class="fc-carte-accueil">
+      ${carte ? `<img src="${ech(fcVignette(carte))}" alt="">` : ''}
+      <div><b>La carte sur la page d’accueil</b>
+        <span>${f.carte ? 'Photo choisie : ' + ech(carte.alt || '') : 'Photo d’origine' + (carte ? ' : ' + ech(carte.alt || '') : '')}.
+          Choisissez-en une autre avec le bouton ${ic('bord')} d’une photo ci-dessous.</span></div>
+      ${f.carte && edit ? '<button type="button" class="btn mince" data-fc-carte-origine>Remettre celle d’origine</button>' : ''}
+    </div>
     <ol class="fc-grille">${tuiles}</ol>
     ${edit ? `<div class="fc-ajout">
       <label class="btn mince fc-depot${FC.envoi ? ' occupe' : ''}">${ic('plus')} ${FC.envoi
@@ -209,6 +224,12 @@ document.addEventListener('click', async (e) => {
   } else if ((x = t('[data-fc-retire]'))) {
     if (f.photos.length <= 3) return;
     f.photos.splice(+x.dataset.fcRetire, 1); f.modifie = true; fcRedessiner();
+  } else if ((x = t('[data-fc-carte]'))) {
+    const p = f.photos[+x.dataset.fcCarte];
+    if (!String(p.alt || '').trim()) { fcMsg(slug, 'Donnez d’abord une description à cette photo.', 'mal'); return; }
+    f.carte = structuredClone(p); f.modifie = true; fcRedessiner();
+  } else if (t('[data-fc-carte-origine]')) {
+    f.carte = null; f.modifie = true; fcRedessiner();
   } else if (t('[data-fc-choisir]')) {
     FC.choix = FC.choix === slug ? null : slug; fcRedessiner();
   } else if ((x = t('[data-fc-prendre]'))) {
@@ -242,7 +263,9 @@ document.addEventListener('input', (e) => {
   if (!z) return;
   const f = fcCopie(z.dataset.slug);
   if (e.target.matches('[data-fc-alt]')) {
-    f.photos[+e.target.dataset.fcAlt].alt = e.target.value;
+    const ph = f.photos[+e.target.dataset.fcAlt];
+    ph.alt = e.target.value;
+    if (f.carte && fcCle(f.carte) === fcCle(ph)) f.carte.alt = e.target.value;
     e.target.closest('.fc-tuile').classList.toggle('sans-alt', !e.target.value.trim());
     f.modifie = true;
   } else if (e.target.matches('[data-fc-txt]')) {

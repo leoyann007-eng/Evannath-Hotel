@@ -1,0 +1,33 @@
+{
+ "cartes": {
+  "chambre-mezzanine": {
+   "alt": "Chambre en Mezzanine avec escalier et coin nuit surélevé",
+   "nom": "r-mezz2"
+  },
+  "chambre-standard": {
+   "alt": "Chambre Standard de l'Hôtel Evannath à Assinie",
+   "nom": "r-standard"
+  },
+  "deluxe-baldaquin": {
+   "alt": "Chambre Deluxe avec lits à baldaquin",
+   "nom": "ig-baldaquin"
+  },
+  "deluxe-superieure": {
+   "alt": "Chambre Deluxe Supérieure, lits à baldaquin et salle à manger privative",
+   "nom": "r-dsup6"
+  },
+  "mezzanine-superieure": {
+   "alt": "Mezzanine Supérieure, coin salon et terrasse privative",
+   "nom": "r-mezzanine"
+  },
+  "suite-anglaise": {
+   "alt": "Suite Anglaise avec vue sur la lagune et la piscine",
+   "nom": "r-anglaise"
+  },
+  "suite-arabe": {
+   "alt": "Suite Arabe, deux chambres, Hôtel Evannath",
+   "nom": "r-arabe"
+  }
+ },
+ "sizes": "(max-width:720px) calc(100vw - 48px), (max-width:1024px) calc((100vw - 72px) / 2), (max-width:1287px) calc((100vw - 96px) / 3), (max-width:1439px) 381px, (max-width:1599px) 421px, (max-width:1839px) 448px, 495px"
+}
