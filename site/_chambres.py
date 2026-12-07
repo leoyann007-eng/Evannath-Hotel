@@ -42,7 +42,14 @@ CHAMBRES = [
    p2="Un coin salon complète la pièce, et la terrasse ouvre sur le jardin. C'est le premier palier où l'on cesse de dormir dans une chambre pour commencer à y vivre.",
    p3="Quinze mille francs séparent cette chambre de la Standard. C'est le meilleur rapport de toute notre grille.",
    plus=[('Lits à baldaquin','Bois massif et voilages')],
-   photos=[('ig-baldaquin','Chambre Deluxe à lits à baldaquin','La chambre'),
+   # Decembre 2026 : les photos de la chambre elle-meme. ig-baldaquin, une
+   # image d'Instagram de 640 px, etait floue en ouverture. Le salon et la
+   # salle d'eau, communs a plusieurs fiches, restent en fin de galerie.
+   photos=[('r-dbal1','Le lit à baldaquin et sa moustiquaire, devant la baie vitrée ouverte sur le balcon','La chambre'),
+           ('r-dbal2','Le lit à baldaquin, le cygne en serviette et la suspension en rotin','Le baldaquin'),
+           ('r-dbal3','Le lit de face, le chemin de lit à motifs et le tableau au-dessus de la tête de lit','Le lit'),
+           ('r-dbal4','La chambre vue du lit : télévision murale, penderie et porte d’entrée','La chambre'),
+           ('r-dbal5','La suspension en rotin tressé et le portrait peint au mur','La suspension'),
            ('gal-ch-salon','Coin salon et plantes','Le coin salon'),
            ('gal-ch-bain','Salle de bain','La salle d\'eau')],
    autres=['chambre-standard','deluxe-superieure','suite-anglaise']),
