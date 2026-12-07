@@ -35,7 +35,7 @@ EN = {
    p2="A lounge area completes the room, and the terrace opens onto the garden. This is the first step where you stop sleeping in a room and start living in it.",
    p3="Fifteen thousand francs separate this room from the Standard. It is the best value on our whole rate card.",
    plus=[('Four-poster beds', 'Solid wood and sheer drapes')],
-   caps=['The room', 'The lounge area', 'The shower room']),
+   caps=['The room', 'The four-poster', 'The bed', 'The room', 'The pendant lamp', 'The lounge area', 'The shower room']),
 
  'deluxe-superieure': dict(
    tag='Private dining room', meta='3 guests · pool-view balcony · dining room',
