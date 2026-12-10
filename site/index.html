@@ -129,9 +129,9 @@ fetch('img/logo-calques.svg').then(function(r){return r.ok?r.text():Promise.reje
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Karla:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="img/opt/visite-affiche-640.webp" type="image/webp" media="(max-width:640px)">
-<link rel="preload" as="image" href="img/opt/visite-affiche-1024.webp" type="image/webp" media="(min-width:641px) and (max-width:1024px)">
-<link rel="preload" as="image" href="img/opt/visite-affiche.webp?v=fb62ffb5" type="image/webp" media="(min-width:1025px)">
+<link rel="preload" as="image" href="img/opt/gal-lag-bateau-640.webp" type="image/webp" media="(max-width:640px)">
+<link rel="preload" as="image" href="img/opt/gal-lag-bateau-1024.webp" type="image/webp" media="(min-width:641px) and (max-width:1024px)">
+<link rel="preload" as="image" href="img/opt/gal-lag-bateau.webp" type="image/webp" media="(min-width:1025px)">
 <style>
 :root{
   /* ── Creme chaud ────────────────────────────────────────────────────
@@ -405,66 +405,27 @@ header:not(.scrolled):not(.menu) .brand small{color:#E2BE8C}
 /* Padding symetrique : l'en-tete fixe ne peut plus recouvrir le contenu,
    et le centre optique reste exactement ou il etait sur un ecran normal. */
 .hero{position:relative;min-height:100svh;display:flex;align-items:center;overflow:hidden;padding:150px 0}
-/* Le film de la visite se pose sur l'affiche et sous les voiles, qui gardent
-   le titre lisible. Il n'apparait qu'une fois pret : jusque-la, l'affiche. */
+/* Premiere diapositive : element LCP, peint avant tout JS. Les media queries
+   evitent d'envoyer une image 1600 px a un telephone. */
+#s0{background-image:image-set(url('img/opt/gal-lag-bateau-640.webp') type('image/webp'),url('img/opt/gal-lag-bateau-640.jpg') type('image/jpeg'))}
+@media (min-width:641px){#s0{background-image:image-set(url('img/opt/gal-lag-bateau-1024.webp') type('image/webp'),url('img/opt/gal-lag-bateau-1024.jpg') type('image/jpeg'))}}
+@media (min-width:1025px){#s0{background-image:image-set(url('img/opt/gal-lag-bateau.webp') type('image/webp'),url('img/opt/gal-lag-bateau.jpg') type('image/jpeg'))}}
+/* Hero anime ---------------------------------------------------------------
+   Le film ne se charge que si trois conditions sont reunies : ecran large,
+   connexion correcte, et pas de demande de mouvement reduit. Sinon le
+   carrousel de photos tourne comme avant, sans un octet de video.
+   Il se pose au-dessus des photos et sous le degrade, qui garde le titre
+   lisible. 2 min 47, sans son, boucle sans raccord.
+   Le film source est coupe a 5,0 s et 172,3 s : il ouvrait et fermait sur un
+   carton « Hotel Evannath » qui se surimprimait au titre de la page, et sur
+   du noir. Voir outils-video.sh. */
 #film{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
-  opacity:0;transition:opacity .8s ease;z-index:1;pointer-events:none}
+  opacity:0;transition:opacity 1.4s ease;z-index:1;pointer-events:none}
 #film.on{opacity:1}
-/* Visite au defilement ------------------------------------------------------
-   Le hero est le premier ecran d'une section haute de 460vh : il reste colle
-   en haut (sticky) et le film avance ou recule avec le defilement. Le film
-   est genere par IA (Higgsfield) a partir de six photos reelles de l'hotel ;
-   chaque image en est une image-cle (encodage « tout intra »), sinon le
-   navigateur ne peut pas sauter a une position au pixel pres. L'affiche
-   (premiere image du film) est l'element LCP, peinte avant tout script. */
-.visite-acc{position:relative;height:460vh}
-.visite-acc>.hero{position:sticky;top:0;height:100vh;height:100svh;min-height:0;padding:118px 0 96px}
-.vis-affiche,.vis-affiche img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.hero-in{transition:opacity .5s ease,transform .7s ease}
-.vis-sortie .hero-in{opacity:0;transform:translateY(-30px);pointer-events:none}
-.vis-sortie .scroll-hint{opacity:0}
-.scroll-hint{transition:opacity .5s ease}
-/* Les etapes se superposent dans une meme case de grille : elles gardent
-   ainsi la marge de .wrap, que des blocs en position absolue ignoraient. */
-.vis-etapes{position:absolute;z-index:3;left:0;right:0;bottom:clamp(92px,15vh,150px);pointer-events:none;display:grid}
-.vis-etape{grid-area:1/1;align-self:end;opacity:0;transform:translateY(24px);
-  transition:opacity .7s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
-.vis-etape.on{opacity:1;transform:none;pointer-events:auto}
-.vis-etape .vis-n{font-size:11px;letter-spacing:.3em;text-transform:uppercase;font-weight:700;color:#E2BE8C}
-.vis-etape h2{font-size:clamp(2.4rem,6.4vw,5.4rem);line-height:1.02;margin:12px 0 12px;color:#F6EEE2;font-weight:400}
-.vis-etape p{max-width:430px;color:#F6EEE2}
-.vis-etape .btn{margin-top:24px}
-.vis-etape h2,.vis-etape p,.vis-n{text-shadow:0 1px 3px rgba(16,11,6,.85),0 0 26px rgba(16,11,6,.8)}
-.vis-pied{position:absolute;z-index:3;left:0;right:0;bottom:30px;display:flex;align-items:center;gap:16px;
-  font-size:10.5px;letter-spacing:.26em;font-weight:700;color:#E3D9C9;opacity:0;transition:opacity .5s ease}
-.vis-sortie .vis-pied{opacity:1}
-.vis-barre{flex:1;height:1px;background:rgba(246,238,226,.25);position:relative}
-.vis-barre i{position:absolute;left:0;top:0;bottom:0;width:0;background:#E2BE8C}
-.vis-ia{font-size:10px;letter-spacing:.08em;font-weight:400;text-transform:none;color:#C8BAA8}
-/* Pendant la visite, l'en-tete reste sombre et translucide : le fond creme
-   des autres ecrans posait une bande claire sur le film. */
-html.en-visite header.scrolled:not(.menu) .hd-fond{background:rgba(16,11,6,.38);box-shadow:none}
-html.en-visite header:not(.menu) .burger .lbl{color:#F6EEE2}
-html.en-visite header:not(.menu) .burger .bars span{background:#F6EEE2}
-html.en-visite header:not(.menu) .lang{border-color:rgba(246,238,226,.35)}
-html.en-visite header:not(.menu) .lang button:not(.on){color:#E3D9C9}
-html.en-visite header:not(.menu) .brand img{filter:brightness(0) invert(1)}
-@media(max-width:720px){
-  .visite-acc{height:400vh}
-  .visite-acc>.hero{padding:104px 0 84px}
-  /* la barre « A partir de … Reserver » occupe le bas de l'ecran */
-  .vis-etapes{bottom:128px}
-  .vis-pied{bottom:84px}
-  .vis-ia{display:none}
-}
-@media(max-height:700px) and (max-width:720px){
-  .visite-acc>.hero{padding:92px 0 76px}
-  .visite-acc .plus{display:none}
-  .visite-acc .note-hero{margin-bottom:10px}
-  .visite-acc .hero h1{font-size:2.35rem;margin:10px 0 12px}
-  .visite-acc .hero-in>p{font-size:.95rem}
-  .visite-acc .hero-cta{margin-top:18px}
-}
+.slides{position:absolute;inset:0}
+.slide{position:absolute;inset:0;opacity:0;transition:opacity 1.6s ease;background-size:cover;background-position:center}
+.slide.on{opacity:1;animation:kb 14s ease-out forwards}
+@keyframes kb{from{transform:scale(1.02)}to{transform:scale(1.13)}}
 /* Le voile vertical, garde tel quel : il pose le haut et le bas. */
 /* z-index 2 : AU-DESSUS du film (z-index 1). Sans lui, le voile restait a
    z-index auto, sous la video : sur grand ecran, ou le film se lance, le
@@ -948,11 +909,12 @@ document.addEventListener("click",function(e){var a=e.target.closest&&e.target.c
 
 <main id="contenu">
 
-<div class="visite-acc" id="visite">
 <section class="hero">
-  <picture class="vis-affiche"><source srcset="img/opt/visite-affiche-640.webp 640w, img/opt/visite-affiche-1024.webp 1024w, img/opt/visite-affiche.webp?v=fb62ffb5 1280w" sizes="100vw" type="image/webp">
-    <img width="1280" height="720" src="img/opt/visite-affiche.jpg?v=51aea35c" srcset="img/opt/visite-affiche-640.jpg 640w, img/opt/visite-affiche-1024.jpg 1024w, img/opt/visite-affiche.jpg?v=51aea35c 1280w" sizes="100vw" fetchpriority="high" alt="L'Hôtel Evannath à Assinie, vu depuis l'allée"></picture>
-  <video id="film" muted playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+  <div class="slides" id="sl">
+    <div class="slide on" id="s0"></div>
+    <div class="slide" data-bg="hero-piscine"></div>
+    <div class="slide" data-bg="hero-aerien"></div>
+  </div>
   <div class="hero-in wrap">
     <a class="note-hero" href="https://www.google.com/maps/search/?api=1&query=Evannath+H%C3%B4tel+Assinie" target="_blank" rel="noopener"><span class="etoiles" style="--n:4.3" role="img" aria-label="4,3 sur 5">★★★★★</span><span data-t="nt1"><b>4,3/5</b> · 55 avis Google</span></a><br>
     <span class="eyebrow" data-t="eb">Assinie · PK 19 · Lagune Aby</span>
@@ -970,16 +932,7 @@ document.addEventListener("click",function(e){var a=e.target.closest&&e.target.c
     </ul>
   </div>
   <div class="scroll-hint"><i></i><span data-t="sc">Scroll</span></div>
-  <div class="vis-etapes wrap" aria-live="polite">
-    <div class="vis-etape" data-de=".17" data-a=".33"><div class="vis-n" data-t="v2n">02 · L'entrée</div><h2 data-t="v2t">La fontaine</h2><p data-t="v2p">On passe la fontaine, puis les grandes portes vitrées.</p></div>
-    <div class="vis-etape" data-de=".33" data-a=".48"><div class="vis-n" data-t="v3n">03 · Le hall</div><h2 data-t="v3t">Le hall</h2><p data-t="v3p">Bois sculpté, lumière douce et art africain dès l'arrivée.</p></div>
-    <div class="vis-etape" data-de=".48" data-a=".69"><div class="vis-n" data-t="v4n">04 · La cour</div><h2 data-t="v4t">La piscine</h2><p data-t="v4p">Au cœur de l'hôtel, la cour intérieure et son bassin.</p></div>
-    <div class="vis-etape" data-de=".69" data-a=".87"><div class="vis-n" data-t="v5n">05 · La chambre</div><h2 data-t="v5t">Deluxe,<br>lits à baldaquin</h2><p data-t="v5p">Voilages blancs, baie vitrée ouverte sur le balcon.</p></div>
-    <div class="vis-etape" data-de=".87" data-a="1.01"><div class="vis-n" data-t="v6n">06 · Le balcon</div><h2 data-t="v6t">Vue sur la piscine</h2><p data-t="v6p">Votre séjour commence ici.</p><a href="#reserver" class="btn btn-solid" data-t="cta1">Réserver en direct</a></div>
-  </div>
-  <div class="vis-pied wrap"><span id="vis-c">01 / 06</span><div class="vis-barre"><i id="vis-b"></i></div><span class="vis-ia" data-t="via">Visite générée par IA à partir de photos réelles</span></div>
 </section>
-</div>
 <div class="booking wrap" id="reserver">
   <form class="book-card" id="bkf">
     <div class="field"><label for="d1" data-t="in">Arrivée</label><input type="date" id="d1"></div>
@@ -1901,54 +1854,16 @@ function plein(el){
   addEventListener('load', mesurer);
 })();
 
-// Visite au defilement. Le film ne se charge qu'une fois la page affichee,
-// et pas du tout si le visiteur a demande a economiser ses donnees : il
-// garde alors l'affiche, et les etapes defilent quand meme dessus.
-(function(){
-  var vis=document.getElementById('visite'),film=document.getElementById('film'),
-      hero=vis.querySelector('.hero'),barre=document.getElementById('vis-b'),
-      compteur=document.getElementById('vis-c'),racine=document.documentElement,
-      etapes=[].slice.call(vis.querySelectorAll('.vis-etape'));
-  var lent=matchMedia('(prefers-reduced-motion: reduce)').matches,
-      cnx=navigator.connection||{},econome=cnx.saveData||/(^|-)2g$/.test(cnx.effectiveType||'');
-  var duree=0,cible=0,actuel=0,pret=false,tourne=false;
-  function progression(){
-    var r=vis.getBoundingClientRect(),total=vis.offsetHeight-innerHeight;
-    return total>0?Math.min(1,Math.max(0,-r.top/total)):0;
-  }
-  function boucle(){
-    var d=cible-actuel;
-    actuel=(lent||Math.abs(d)<.004)?cible:actuel+d*.14;
-    if(!film.seeking&&Math.abs(film.currentTime-actuel)>.001){try{film.currentTime=actuel}catch(e){}}
-    if(Math.abs(cible-actuel)>.001)requestAnimationFrame(boucle);else tourne=false;
-  }
-  function maj(){
-    var p=progression(),r=vis.getBoundingClientRect(),n=1;
-    hero.classList.toggle('vis-sortie',p>.1);
-    racine.classList.toggle('en-visite',r.bottom>innerHeight*.5);
-    etapes.forEach(function(e,i){var on=p>=+e.dataset.de&&p<+e.dataset.a;e.classList.toggle('on',on);if(on)n=i+2});
-    compteur.textContent='0'+n+' / 06';
-    barre.style.width=(p*100)+'%';
-    if(pret){cible=p*(duree-.05);if(!tourne){tourne=true;requestAnimationFrame(boucle)}}
-  }
-  function demarrer(){
-    if(pret||!film.duration)return;
-    duree=film.duration;pret=true;film.classList.add('on');maj();
-  }
-  function charger(){
-    if(econome)return;
-    film.addEventListener('loadeddata',demarrer);
-    film.addEventListener('canplay',demarrer);
-    film.preload='auto';
-    film.src=innerWidth<=720?'video/visite-mobile.mp4?v=81c74ddd':'video/visite.mp4?v=82626b79';
-    // iOS n'affiche les images d'une video qu'apres un premier play().
-    var l=film.play();if(l&&l.then)l.then(function(){film.pause();demarrer()}).catch(function(){});
-  }
-  addEventListener('scroll',maj,{passive:true});
-  addEventListener('resize',maj);
-  maj();
-  if(document.readyState==='complete')charger();else addEventListener('load',charger);
-})();
+// Les visuels suivants ne sont chargés qu'une fois la page affichée.
+var sl=[].slice.call(document.querySelectorAll('#sl .slide')),si=0,rotation=0;
+var webp=document.createElement('canvas').toDataURL('image/webp').indexOf('data:image/webp')===0;
+function loadSlides(){
+  var dpr=Math.min(devicePixelRatio||1,2), besoin=innerWidth*dpr;
+  var suf=besoin<=640?'-640':besoin<=1024?'-1024':'';
+  sl.forEach(function(s){var n=s.dataset.bg;if(n)s.style.backgroundImage="url('img/opt/"+n+suf+(webp?'.webp':'.jpg')+"')"});
+  rotation=setInterval(function(){sl[si].classList.remove('on');si=(si+1)%sl.length;sl[si].classList.add('on')},6500);
+}
+if(document.readyState==='complete')loadSlides();else addEventListener('load',loadSlides);
 
 
 var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -2062,11 +1977,6 @@ mn:"Menu",n1:"Rooms &amp; Suites",n2:"Experiences",n3:"The table",n4:"The spa",n
 eb:"Assinie · PK 19 · Aby Lagoon",h1:"The <em>African</em> dream,<br>for real",
 lede:"46 rooms and suites, a wooden deck set out over the lagoon, and the quiet of the Comoé. Book direct — the rate is always best here.",
 cta1:"Book direct",cta2:"See the rooms",sc:"Scroll",
-v2n:"02 · The entrance",v2t:"The fountain",v2p:"Past the fountain, then through the tall glass doors.",
-v3n:"03 · The lobby",v3t:"The lobby",v3p:"Carved wood, soft light and African art from the moment you arrive.",
-v4n:"04 · The courtyard",v4t:"The pool",v4p:"At the heart of the hotel, the inner courtyard and its pool.",
-v5n:"05 · The room",v5t:"Deluxe,<br>canopy beds",v5p:"White drapes, a glass bay opening onto the balcony.",
-v6n:"06 · The balcony",v6t:"Pool view",v6p:"Your stay starts here.",via:"AI-generated tour, made from real photos",
 in:"Check-in",out:"Check-out",guests:"Guests",cat:"Category",check:"Check",
 nights:"nights",total:"Estimated total",note:"Breakfast included · Free airport shuttle · excluding tourist tax",confirm:"Confirm",
 pl1:"Best rate when you book direct",pl2:"Breakfast included",pl3:"Free airport shuttle",pl4:"Only a 30% deposit",
