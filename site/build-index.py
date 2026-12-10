@@ -232,7 +232,7 @@ SIZES_CARTES = ('(max-width:720px) calc(100vw - 48px), '
 CARTES = ('r-standard', 'r-dbal1', 'r-dsup6', 'r-anglaise', 'r-mezz2',
           'r-mezzanine', 'r-arabe', 'g-aerien', 'g-terrasse')
 
-html = versionner(responsive(dimensionner(html), hero='gal-lag-bateau',
+html = versionner(responsive(dimensionner(html), hero='visite-affiche',
                              sizes={n: SIZES_CARTES for n in CARTES}))
 # En dernier : le JSON-LD injecte plus haut porte lui aussi l'adresse.
 html = html.replace('{{MAIL}}', MAIL)
