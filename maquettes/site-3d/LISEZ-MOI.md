@@ -32,3 +32,9 @@ Three.js 0.160 et les photos de `site/img/opt` dans `evannath-3d.html`) :
 Le domaine est une **évocation**, pas un relevé : formes simplifiées,
 proportions et emplacements inventés. À ne pas présenter comme le plan réel
 de l'hôtel.
+
+## Visite au défilement (`../visite-scroll/index.html`)
+
+Une page où la vidéo de visite (générée avec Higgsfield à partir de photos réelles) avance ou recule selon le défilement, avec un titre par étape, les chiffres de l'hôtel, les 7 catégories de chambres et un appel à réserver.
+
+Ouvrez simplement `maquettes/visite-scroll/index.html` dans un navigateur, avec une connexion Internet : la vidéo est hébergée chez Higgsfield et les photos viennent du site en ligne. Rien n'est publié.
