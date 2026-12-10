@@ -131,7 +131,7 @@ fetch('img/logo-calques.svg').then(function(r){return r.ok?r.text():Promise.reje
 <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Karla:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="img/opt/visite-affiche-640.webp" type="image/webp" media="(max-width:640px)">
 <link rel="preload" as="image" href="img/opt/visite-affiche-1024.webp" type="image/webp" media="(min-width:641px) and (max-width:1024px)">
-<link rel="preload" as="image" href="img/opt/visite-affiche.webp?v=268f3910" type="image/webp" media="(min-width:1025px)">
+<link rel="preload" as="image" href="img/opt/visite-affiche.webp?v=fb62ffb5" type="image/webp" media="(min-width:1025px)">
 <style>
 :root{
   /* ── Creme chaud ────────────────────────────────────────────────────
@@ -950,8 +950,8 @@ document.addEventListener("click",function(e){var a=e.target.closest&&e.target.c
 
 <div class="visite-acc" id="visite">
 <section class="hero">
-  <picture class="vis-affiche"><source srcset="img/opt/visite-affiche-640.webp 640w, img/opt/visite-affiche-1024.webp 1024w, img/opt/visite-affiche.webp?v=268f3910 1280w" sizes="100vw" type="image/webp">
-    <img width="1280" height="720" src="img/opt/visite-affiche.jpg?v=44fbf03f" srcset="img/opt/visite-affiche-640.jpg 640w, img/opt/visite-affiche-1024.jpg 1024w, img/opt/visite-affiche.jpg?v=44fbf03f 1280w" sizes="100vw" fetchpriority="high" alt="L'Hôtel Evannath à Assinie, vu depuis l'allée"></picture>
+  <picture class="vis-affiche"><source srcset="img/opt/visite-affiche-640.webp 640w, img/opt/visite-affiche-1024.webp 1024w, img/opt/visite-affiche.webp?v=fb62ffb5 1280w" sizes="100vw" type="image/webp">
+    <img width="1280" height="720" src="img/opt/visite-affiche.jpg?v=51aea35c" srcset="img/opt/visite-affiche-640.jpg 640w, img/opt/visite-affiche-1024.jpg 1024w, img/opt/visite-affiche.jpg?v=51aea35c 1280w" sizes="100vw" fetchpriority="high" alt="L'Hôtel Evannath à Assinie, vu depuis l'allée"></picture>
   <video id="film" muted playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
   <div class="hero-in wrap">
     <a class="note-hero" href="https://www.google.com/maps/search/?api=1&query=Evannath+H%C3%B4tel+Assinie" target="_blank" rel="noopener"><span class="etoiles" style="--n:4.3" role="img" aria-label="4,3 sur 5">★★★★★</span><span data-t="nt1"><b>4,3/5</b> · 55 avis Google</span></a><br>
@@ -1940,7 +1940,7 @@ function plein(el){
     film.addEventListener('loadeddata',demarrer);
     film.addEventListener('canplay',demarrer);
     film.preload='auto';
-    film.src=innerWidth<=720?'video/visite-mobile.mp4?v=3d4706ed':'video/visite.mp4?v=e3fc97ca';
+    film.src=innerWidth<=720?'video/visite-mobile.mp4?v=81c74ddd':'video/visite.mp4?v=82626b79';
     // iOS n'affiche les images d'une video qu'apres un premier play().
     var l=film.play();if(l&&l.then)l.then(function(){film.pause();demarrer()}).catch(function(){});
   }
