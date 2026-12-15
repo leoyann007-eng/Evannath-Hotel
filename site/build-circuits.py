@@ -59,21 +59,27 @@ CSS = """
 /* Une affiche des reseaux se montre ENTIERE. Elle porte deja ses dates, son
    tarif et son telephone : la recadrer en fond reviendrait a couper
    l'information et a ecrire par-dessus. */
-.diapo.affiche{display:grid;grid-template-columns:minmax(0,440px) 1fr;align-items:center;
-  background:var(--bark-2)}
-.diapo.affiche>picture{position:relative;display:block;padding:24px;background:var(--night)}
-.diapo.affiche>picture img{position:static;inset:auto;width:100%;height:auto;object-fit:contain}
+.diapo.affiche{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);
+  align-items:stretch;background:var(--bark-2)}
+/* L'affiche entiere, posee sur un fond tire d'elle-meme : la meme image,
+   floue et assombrie. Plus de bande noire autour d'une affiche verticale. */
+.diapo.affiche>picture{position:relative;display:flex;align-items:center;justify-content:center;
+  padding:36px;min-height:520px;overflow:hidden;background:var(--night)}
+.diapo.affiche>picture::before{content:"";position:absolute;inset:-40px;
+  background:var(--fond,none) center/cover no-repeat;filter:blur(30px) brightness(.5) saturate(1.1)}
+.diapo.affiche>picture img{position:relative;inset:auto;z-index:1;display:block;
+  width:auto;height:auto;max-width:100%;max-height:600px;object-fit:contain;
+  box-shadow:0 18px 50px rgba(0,0,0,.45)}
 .diapo.affiche .voile{display:none}
-.diapo.affiche .dedans{padding:40px 44px;max-width:none}
-/* Une affiche EN LARGEUR (le flyer du reveillon, 2 pour 1) ne tient pas dans
-   une colonne de 440 px : elle passe au-dessus du texte, sur toute la
-   largeur, entiere. Recadree en fond, son texte etait coupe et assombri. */
+.diapo.affiche .dedans{padding:48px 48px 96px;max-width:none;align-self:center}
+/* Une affiche tres en largeur (bandeau) passe au-dessus du texte. */
 .diapo.affiche.large{grid-template-columns:1fr}
-.diapo.affiche.large>picture{padding:20px 20px 0;display:flex;justify-content:center}
-.diapo.affiche.large>picture img{max-height:620px;width:auto;max-width:100%}
-.diapo.affiche.large .dedans{padding:30px 44px 44px}
+.diapo.affiche.large>picture{min-height:0}
+.diapo.affiche.large .dedans{padding:32px 44px 96px}
 @media(max-width:900px){.diapo.affiche{grid-template-columns:1fr}
-  .diapo.affiche>picture{padding:16px}}
+  .diapo.affiche>picture{padding:22px;min-height:0}
+  .diapo.affiche>picture img{max-height:72svh}
+  .diapo.affiche .dedans{padding:30px 24px 92px}}
 
 .pilote{position:absolute;right:26px;bottom:26px;z-index:3;display:flex;align-items:center;
   gap:14px}
@@ -1145,9 +1151,11 @@ JS += """
           im.removeAttribute('width'); im.removeAttribute('height');
           im.alt = e.titre || '';
           var large = function(){
-            if (im.naturalWidth && im.naturalWidth / im.naturalHeight > 1.15)
+            if (im.naturalWidth && im.naturalWidth / im.naturalHeight > 1.6)
               d.classList.add('large');
           };
+          var pic = im.parentNode;
+          if (pic && pic.style) pic.style.setProperty('--fond', 'url("' + url.replace(/"/g, '%22') + '")');
           if (im.complete) large(); else im.addEventListener('load', large);
         }
         if (so) {

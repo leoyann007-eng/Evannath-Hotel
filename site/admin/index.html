@@ -3112,6 +3112,43 @@ document.addEventListener('click', async (e) => {
    l'utilisateur. */
 /** Réduit un visuel trop grand pour l'usage qu'on en fait. Rend la donnée
     d'origine quand il n'y a rien à gagner : mieux vaut ne pas ré-encoder. */
+/** Retire les bandes unies autour d'un visuel (noir ou blanc ajouté par un
+    téléphone ou une capture d'écran). Sans elles, une affiche verticale
+    arrivait dans un cadre en largeur et s'affichait perdue au milieu d'un
+    grand aplat noir. Rend un canvas recadré, ou null s'il n'y a rien à ôter. */
+function rognerBords(im) {
+  if (!im || !im.width || !im.height) return null;
+  const w = im.width, h = im.height, k = Math.min(1, 400 / Math.max(w, h));
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
+  const x = c.getContext('2d');
+  x.drawImage(im, 0, 0, c.width, c.height);
+  let d;
+  try { d = x.getImageData(0, 0, c.width, c.height).data; } catch (e) { return null; }
+  const W = c.width, H = c.height, o0 = 0;
+  const ref = [d[o0], d[o0 + 1], d[o0 + 2]];
+  const proche = (i, j) => {
+    const o = (j * W + i) * 4;
+    return Math.abs(d[o] - ref[0]) + Math.abs(d[o + 1] - ref[1]) + Math.abs(d[o + 2] - ref[2]) < 36;
+  };
+  const colUnie = (i) => { for (let j = 0; j < H; j += 2) if (!proche(i, j)) return false; return true; };
+  const ligUnie = (j) => { for (let i = 0; i < W; i += 2) if (!proche(i, j)) return false; return true; };
+  let g = 0, dr = W - 1, ha = 0, ba = H - 1;
+  while (g < dr && colUnie(g)) g++;
+  while (dr > g && colUnie(dr)) dr--;
+  while (ha < ba && ligUnie(ha)) ha++;
+  while (ba > ha && ligUnie(ba)) ba--;
+  // Moins de 3 % à gagner : on ne touche pas l'image.
+  if (g + (W - 1 - dr) < W * 0.03 && ha + (H - 1 - ba) < H * 0.03) return null;
+  // Une image presque unie : prudence, on la laisse telle quelle.
+  if (dr - g < W * 0.2 || ba - ha < H * 0.2) return null;
+  const sx = g / k, sy = ha / k, sw = (dr - g + 1) / k, sh = (ba - ha + 1) / k;
+  const o = document.createElement('canvas');
+  o.width = Math.round(sw); o.height = Math.round(sh);
+  o.getContext('2d').drawImage(im, sx, sy, sw, sh, 0, 0, o.width, o.height);
+  return o;
+}
+
 function alleger(im, donnee, poids) {
   const MAX = 1400;
   if (!im) return donnee;
@@ -3162,7 +3199,9 @@ document.addEventListener('change', async (ev) => {
     i.onerror = () => r(null);
     i.src = donnee;
   });
-  const q = im ? im.width / im.height : 1;
+  const rogne = rognerBords(im);
+  const src = rogne || im;
+  const q = src ? src.width / src.height : 1;
   /* Un fichier depose est presque toujours une affiche des reseaux, qui
      porte son texte : elle se montre ENTIERE. Seule une photo tres en
      largeur (panorama) part en fond. Le choix reste modifiable sous l'apercu. */
@@ -3172,7 +3211,8 @@ document.addEventListener('change', async (ev) => {
      une carte de 265 pixels. Quatre packs pesaient 1,5 Mo — six fois la page
      d'accueil entière. On le réduit ici, avant l'envoi : ce qui n'est jamais
      déposé n'a jamais à être téléchargé par les visiteurs. */
-  const envoi = alleger(im, donnee, f.size);
+  /* Recadré : il faut ré-encoder, quel que soit le poids d'origine. */
+  const envoi = alleger(src, donnee, rogne ? Infinity : f.size);
   if (envoi !== donnee) {
     const avant = Math.round(f.size / 1024);
     const apres = Math.round(envoi.length * 0.75 / 1024);
