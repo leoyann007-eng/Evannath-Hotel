@@ -68,7 +68,11 @@ JS_BANDEAU = r"""<script>
          moment commercial le plus large, et elle porte plusieurs offres. */
       var camp = (j.campagnes || []).filter(function(x){ return x.avant; })[0];
       var p = camp || (j.promotions || []).filter(function(x){ return x.avant; })[0];
-      if (!p) return;
+      /* Sans offre mise en avant, le bandeau montre l'evenement publie depuis
+         l'administration — celui de la page Offres & Evenements. Avant, il
+         gardait l'evenement fige dans le code (« Le Reveillon ») et l'affiche
+         deposee par l'hotel n'apparaissait jamais sur l'accueil. */
+      if (!p) { evenement(j.evenements); return; }
 
       var d = document.getElementById('bandeau');
       if (!d) {
@@ -172,6 +176,57 @@ JS_BANDEAU = r"""<script>
       d.appendChild(a2);
     })
     .catch(function(){});
+
+  function evenement(liste){
+    var auj = new Date(); auj.setHours(0, 0, 0, 0);
+    var e = (liste || []).filter(function(x){
+      return x && x.publie !== false && x.titre
+        && !(x.fin && new Date(x.fin + 'T23:59:59') < auj);
+    })[0];
+    if (!e) return;
+    var d = document.getElementById('bandeau');
+    if (!d) {
+      var hero = document.querySelector('.hero');
+      if (!hero || !hero.parentNode) return;
+      d = document.createElement('div');
+      d.id = 'bandeau';
+      hero.parentNode.insertBefore(d, hero.nextSibling);
+    }
+    var affiche = e.format === 'affiche';
+    d.className = 'bandeau evt' + (affiche ? ' affiche' : '');
+    d.removeAttribute('data-fin');
+    var url = !e.fond ? '' : /^https?:/.test(e.fond) ? e.fond : 'img/opt/' + e.fond + '.jpg';
+    var n = function(balise, cl, txt){
+      var x = document.createElement(balise);
+      if (cl) x.className = cl;
+      if (txt) x.textContent = txt;
+      return x;
+    };
+    var a = document.createElement('a');
+    a.href = 'circuits.html#a-la-une';
+    var ph = n('span', 'ph');
+    if (url) {
+      var propre = url.replace(/"/g, '%22');
+      if (affiche) {
+        /* L'affiche entiere, sur un fond tire d'elle-meme : jamais recadree. */
+        ph.style.setProperty('--fond', 'url("' + propre + '")');
+        var im = document.createElement('img');
+        im.src = url; im.alt = e.titre; im.decoding = 'async';
+        ph.appendChild(im);
+      } else {
+        ph.style.backgroundImage = 'url("' + propre + '")';
+      }
+    }
+    var tx = n('span', 'tx');
+    var quand = e.badge || e.quand;
+    if (quand) tx.appendChild(n('span', 'quand', quand));
+    tx.appendChild(n('b', '', e.titre + (e.accent ? ' ' + e.accent : '')));
+    if (e.texte) tx.appendChild(n('span', 't', e.texte));
+    tx.appendChild(n('span', 'fl', 'Découvrir'));
+    a.appendChild(ph); a.appendChild(tx);
+    d.innerHTML = '';
+    d.appendChild(a);
+  }
 })();
 </script>"""
 # La note Google : relevee a la main, ecrite dans _chrome.py (NOTE_GOOGLE).
