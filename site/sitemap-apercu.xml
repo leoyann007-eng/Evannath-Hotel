@@ -3,9 +3,11 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://evannathhotel.vercel.app/</loc>
-    <lastmod>2026-12-10</lastmod>
+    <lastmod>2026-12-15</lastmod>
     <priority>1.0</priority>
     <image:image><image:loc>https://evannathhotel.vercel.app/img/opt/gal-art-lanterne.jpg</image:loc></image:image>
+    <image:image><image:loc>https://evannathhotel.vercel.app/img/opt/gal-lag-large.jpg</image:loc></image:image>
+    <image:image><image:loc>https://evannathhotel.vercel.app/img/opt/lag-avant.webp</image:loc></image:image>
     <image:image><image:loc>https://evannathhotel.vercel.app/img/opt/r-standard.jpg</image:loc></image:image>
     <image:image><image:loc>https://evannathhotel.vercel.app/img/opt/r-dbal1.jpg</image:loc></image:image>
     <image:image><image:loc>https://evannathhotel.vercel.app/img/opt/r-dsup6.jpg</image:loc></image:image>
@@ -16,7 +18,6 @@
     <image:image><image:loc>https://evannathhotel.vercel.app/img/opt/g-aerien.jpg</image:loc></image:image>
     <image:image><image:loc>https://evannathhotel.vercel.app/img/opt/g-terrasse.jpg</image:loc></image:image>
     <image:image><image:loc>https://evannathhotel.vercel.app/img/opt/gal-lag-ponton.jpg</image:loc></image:image>
-    <image:image><image:loc>https://evannathhotel.vercel.app/img/opt/gal-lag-large.jpg</image:loc></image:image>
     <image:image><image:loc>https://evannathhotel.vercel.app/img/opt/gal-tab-dressee.jpg</image:loc></image:image>
     <image:image><image:loc>https://evannathhotel.vercel.app/img/opt/gal-spa-bassin.jpg</image:loc></image:image>
     <image:image><image:loc>https://evannathhotel.vercel.app/img/opt/gal-lag-cocotiers.jpg</image:loc></image:image>
