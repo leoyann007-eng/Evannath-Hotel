@@ -65,6 +65,13 @@ CSS = """
 .diapo.affiche>picture img{position:static;inset:auto;width:100%;height:auto;object-fit:contain}
 .diapo.affiche .voile{display:none}
 .diapo.affiche .dedans{padding:40px 44px;max-width:none}
+/* Une affiche EN LARGEUR (le flyer du reveillon, 2 pour 1) ne tient pas dans
+   une colonne de 440 px : elle passe au-dessus du texte, sur toute la
+   largeur, entiere. Recadree en fond, son texte etait coupe et assombri. */
+.diapo.affiche.large{grid-template-columns:1fr}
+.diapo.affiche.large>picture{padding:20px 20px 0;display:flex;justify-content:center}
+.diapo.affiche.large>picture img{max-height:620px;width:auto;max-width:100%}
+.diapo.affiche.large .dedans{padding:30px 44px 44px}
 @media(max-width:900px){.diapo.affiche{grid-template-columns:1fr}
   .diapo.affiche>picture{padding:16px}}
 
@@ -1137,6 +1144,11 @@ JS += """
           im.removeAttribute('srcset'); im.removeAttribute('sizes');
           im.removeAttribute('width'); im.removeAttribute('height');
           im.alt = e.titre || '';
+          var large = function(){
+            if (im.naturalWidth && im.naturalWidth / im.naturalHeight > 1.15)
+              d.classList.add('large');
+          };
+          if (im.complete) large(); else im.addEventListener('load', large);
         }
         if (so) {
           if (/^https?:/.test(e.fond)) so.remove();

@@ -2330,6 +2330,15 @@ function formulaire(type) {
         L'affiche est montrée entière, sans recadrage.</p>
       </div>
     </div>
+    ${type !== 'promotion' ? `<div class="champ" id="f-format" style="margin-top:14px">
+      <label>Comment montrer l'image ?</label>
+      <label class="bascule" style="margin-top:6px"><input type="radio" name="f-format" value="affiche"
+        style="width:auto" ${e.format === 'affiche' ? 'checked' : ''}>
+        Entière, à côté du texte — pour une affiche qui porte déjà son texte</label>
+      <label class="bascule" style="margin-top:6px"><input type="radio" name="f-format" value="fond"
+        style="width:auto" ${e.format !== 'affiche' ? 'checked' : ''}>
+        En fond, assombrie derrière le texte — pour une photo sans texte</label>
+    </div>` : ''}
     <div class="grille-img" id="imgs" hidden>
       ${ETAT.images.map((n) => `<button type="button" data-img="${ech(n)}"
         class="${e.fond === n ? 'on' : ''}"><img src="${vignetteUrl(ech(n))}" alt="" loading="lazy"></button>`).join('')}
@@ -3025,6 +3034,8 @@ document.addEventListener('click', async (e) => {
   if (img) {
     [...$('#imgs').children].forEach((b) => b.classList.toggle('on', b === img));
     if (EDITE) { EDITE.fond = img.dataset.img; EDITE.format = 'fond'; }
+    const rf = document.querySelector('input[name="f-format"][value="fond"]');
+    if (rf) rf.checked = true;
     const a = $('#apercu');
     if (a) a.innerHTML = '<img src="' + srcImage(img.dataset.img) + '" alt="" '
       + 'style="max-width:210px;max-height:210px;object-fit:contain;'
@@ -3080,7 +3091,8 @@ document.addEventListener('click', async (e) => {
       categorie: val('f-cat'), badge: val('f-badge'), texte: val('f-texte'),
       quand: val('f-quand'), fin: val('f-fin') || null, cta: val('f-cta'),
       href: val('f-href'), fond: (EDITE && EDITE.fond) || '',
-      format: (EDITE && EDITE.format) || 'fond',
+      format: (document.querySelector('input[name="f-format"]:checked') || {}).value
+        || (EDITE && EDITE.format) || 'fond',
       publie: $('#f-publie').checked, infos,
     };
     const msg = $('#msgf');
@@ -3151,7 +3163,10 @@ document.addEventListener('change', async (ev) => {
     i.src = donnee;
   });
   const q = im ? im.width / im.height : 1;
-  const format = q > 0.8 && q < 1.25 ? 'affiche' : 'fond';
+  /* Un fichier depose est presque toujours une affiche des reseaux, qui
+     porte son texte : elle se montre ENTIERE. Seule une photo tres en
+     largeur (panorama) part en fond. Le choix reste modifiable sous l'apercu. */
+  const format = q < 1.9 ? 'affiche' : 'fond';
 
   /* Un visuel sort d'un téléphone ou d'un réseau : 2048 × 2048 et 400 Ko pour
      une carte de 265 pixels. Quatre packs pesaient 1,5 Mo — six fois la page
@@ -3188,6 +3203,8 @@ document.addEventListener('change', async (ev) => {
   $('#apercu').innerHTML = '<img src="' + rep.url + '" alt="" '
     + 'style="max-width:210px;max-height:210px;object-fit:contain;'
     + 'background:var(--bark);border:1px solid var(--line)">';
+  const r = document.querySelector('input[name="f-format"][value="' + format + '"]');
+  if (r) r.checked = true;
   dire(format === 'affiche'
     ? 'Affiche déposée. Elle sera montrée entière, sans recadrage.'
     : 'Photo déposée. Elle servira de fond, derrière le texte.');
