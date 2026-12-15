@@ -30,8 +30,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Karla:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="img/opt/accueil-visite-m-affiche.webp" type="image/webp" media="(max-aspect-ratio:4/5)">
-<link rel="preload" as="image" href="img/opt/accueil-visite-affiche.webp" type="image/webp" media="(min-aspect-ratio:801/1000)">
+<link rel="preload" as="image" href="img/opt/gal-lag-bateau-640.webp" type="image/webp" media="(max-width:640px)">
+<link rel="preload" as="image" href="img/opt/gal-lag-bateau-1024.webp" type="image/webp" media="(min-width:641px) and (max-width:1024px)">
+<link rel="preload" as="image" href="img/opt/gal-lag-bateau.webp" type="image/webp" media="(min-width:1025px)">
 <style>
 {{TOKENS}}
 :root{
@@ -247,6 +248,9 @@ header:not(.scrolled):not(.menu) .brand small{color:#E2BE8C}
 .hero{position:relative;min-height:100svh;display:flex;align-items:center;overflow:hidden;padding:150px 0}
 /* Premiere diapositive : element LCP, peint avant tout JS. Les media queries
    evitent d'envoyer une image 1600 px a un telephone. */
+#s0{background-image:image-set(url('img/opt/gal-lag-bateau-640.webp') type('image/webp'),url('img/opt/gal-lag-bateau-640.jpg') type('image/jpeg'))}
+@media (min-width:641px){#s0{background-image:image-set(url('img/opt/gal-lag-bateau-1024.webp') type('image/webp'),url('img/opt/gal-lag-bateau-1024.jpg') type('image/jpeg'))}}
+@media (min-width:1025px){#s0{background-image:image-set(url('img/opt/gal-lag-bateau.webp') type('image/webp'),url('img/opt/gal-lag-bateau.jpg') type('image/jpeg'))}}
 /* Hero anime ---------------------------------------------------------------
    Le film ne se charge que si trois conditions sont reunies : ecran large,
    connexion correcte, et pas de demande de mouvement reduit. Sinon le
@@ -625,72 +629,6 @@ section{padding:106px 0}
   .barre-res .btn{padding:0 22px;height:48px}
   .wa{bottom:84px!important}.chat-bulle{bottom:154px!important}
 }
-
-/* ═══ Accueil v2 : la visite au defilement ═══════════════════════════════
-   Un film fait de vraies photos (Hyperframes, voir maquettes/film-visite),
-   qui avance avec le defilement : la lagune, la paillote, l'entree, la
-   fontaine, le salon, la piscine, la chambre, la lagune. Le nom du lieu
-   change en bas a gauche. Sans mouvement (reglage systeme), en mode
-   economie de donnees, ou sans JS : une seule image, la hauteur normale. */
-.visite{display:block;padding:0;overflow:visible;min-height:0}
-.visite::before,.visite::after{display:none}
-.vs-on.visite{height:640vh}
-.vs-pin{position:relative;height:100svh;min-height:560px;overflow:hidden;display:flex;align-items:center}
-.vs-on .vs-pin{position:sticky;top:0}
-.vs-fond,.vs-fond img,#vs-film{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-#vs-film{opacity:0;transition:opacity .6s ease}
-#vs-film.on{opacity:1}
-/* Le voile n'est la que sous le texte : a gauche pour l'accueil, en bas
-   pour le nom du lieu. Il suit l'accueil (--i) puis le lieu (--l). */
-.vs-voile{position:absolute;inset:0;pointer-events:none;
-  background:linear-gradient(180deg,rgba(23,16,10,.5) 0%,rgba(23,16,10,0) 22%)}
-.vs-voile::before,.vs-voile::after{content:"";position:absolute;inset:0}
-.vs-voile::before{opacity:var(--i,1);background:linear-gradient(95deg,rgba(23,16,10,.78) 0%,rgba(23,16,10,.6) 30%,rgba(23,16,10,.22) 56%,transparent 74%)}
-.vs-voile::after{opacity:var(--l,0);background:linear-gradient(0deg,rgba(23,16,10,.62) 0%,rgba(23,16,10,.28) 24%,transparent 46%)}
-.vs-coins{position:absolute;inset:clamp(14px,2.4vw,30px);top:calc(var(--h-nav,80px) + 10px);pointer-events:none;opacity:var(--l,0)}
-.vs-coins i{position:absolute;width:22px;height:22px;border:0 solid rgba(246,238,226,.7)}
-.vs-coins i:nth-child(1){top:0;left:0;border-top-width:1px;border-left-width:1px}
-.vs-coins i:nth-child(2){top:0;right:0;border-top-width:1px;border-right-width:1px}
-.vs-coins i:nth-child(3){bottom:0;left:0;border-bottom-width:1px;border-left-width:1px}
-.vs-coins i:nth-child(4){bottom:0;right:0;border-bottom-width:1px;border-right-width:1px}
-.visite .hero-in{padding-top:var(--h-nav,80px)}
-.vs-lieu{position:absolute;left:0;right:0;bottom:clamp(70px,11svh,120px);margin:0 auto;pointer-events:none;opacity:var(--l,0)}
-.vs-eb{display:block;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:#E2BE8C;margin-bottom:12px;text-shadow:0 1px 3px rgba(16,11,6,.8)}
-#vs-lieux{list-style:none;position:relative;height:1.15em;font-family:var(--f-display);font-weight:400;
-  font-size:clamp(2.6rem,6.4vw,5.6rem);line-height:1.1;color:#F6EEE2;overflow:hidden}
-#vs-lieux li{position:absolute;left:0;top:0;white-space:nowrap;transform:translateY(105%);
-  transition:transform .7s cubic-bezier(.2,.8,.2,1);text-shadow:0 2px 24px rgba(16,11,6,.45)}
-#vs-lieux li.on{transform:none}
-#vs-lieux li.out{transform:translateY(-105%)}
-.vs-on+.booking,.visite+script+.booking{margin-top:-58px}
-@media(max-width:720px){
-  .vs-on.visite{height:560vh}
-  #vs-lieux{font-size:clamp(2.2rem,11vw,3.4rem)}
-  .vs-lieu{bottom:calc(64px + 7svh)}
-  .vs-voile::before{background:linear-gradient(180deg,rgba(23,16,10,.35) 0%,rgba(23,16,10,.55) 45%,rgba(23,16,10,.7) 100%)}
-}
-
-/* ═══ Sections 01 a 05 ══════════════════════════════════════════════════
-   Plein cadre, sur le fond creme. Le numero et le titre en bas a gauche,
-   la photo qui se rapproche doucement a l'entree. */
-.num-sec{padding-bottom:clamp(48px,6vw,86px)}
-.num-sec .sec-head{margin-bottom:clamp(34px,4vw,56px)}
-.num{position:relative;display:block;height:min(88svh,820px);min-height:460px;overflow:hidden;color:#F6EEE2}
-.num+.num{margin-top:10px}
-.num-img,.num-img picture,.num-img img{position:absolute;inset:0;width:100%;height:100%}
-.num-img img{object-fit:cover;transform:scale(var(--z,1));transition:transform .2s linear}
-.num::after{content:"";position:absolute;inset:0;pointer-events:none;
-  background:linear-gradient(0deg,rgba(23,16,10,.7) 0%,rgba(23,16,10,.3) 30%,transparent 55%)}
-.num-txt{position:absolute;left:0;right:0;bottom:clamp(28px,5vw,64px);margin:0 auto;z-index:2}
-.num-n{display:block;font-family:var(--f-display);font-size:clamp(1rem,1.4vw,1.2rem);letter-spacing:.2em;color:#E2BE8C;margin-bottom:6px}
-.num h3{font-size:clamp(2.4rem,6vw,5.2rem);line-height:1.04;color:#F6EEE2;font-weight:400;margin:0 0 14px}
-.num p{max-width:460px;color:#EDE3D3;font-size:1rem}
-.num-go{display:inline-flex;align-items:center;gap:10px;margin-top:20px;font-size:11.5px;letter-spacing:.22em;text-transform:uppercase;color:#F6EEE2;
-  border-bottom:1px solid rgba(246,238,226,.5);padding-bottom:6px;transition:gap .3s}
-.num-go svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.4}
-.num:hover .num-go{gap:16px}
-@media(max-width:720px){.num{height:78svh}.num+.num{margin-top:6px}}
-@media(prefers-reduced-motion:reduce){.num-img img{transform:none!important}}
 </style>
 {{JSONLD}}
 </head>
@@ -741,17 +679,13 @@ section{padding:106px 0}
 
 <main id="contenu">
 
-<section class="hero visite" id="visite">
-  <div class="vs-pin">
-    <picture class="vs-fond">
-      <source media="(max-aspect-ratio:4/5)" srcset="img/opt/accueil-visite-m-affiche.webp" type="image/webp">
-      <source media="(max-aspect-ratio:4/5)" srcset="img/opt/accueil-visite-m-affiche.jpg">
-      <source srcset="img/opt/accueil-visite-affiche.webp" type="image/webp">
-      <img src="img/opt/accueil-visite-affiche.jpg" alt="La lagune Aby, vue depuis l'hôtel" fetchpriority="high"></picture>
-    <video id="vs-film" muted playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
-    <div class="vs-voile" aria-hidden="true"></div>
-    <div class="vs-coins" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-  <div class="hero-in wrap" id="vs-intro">
+<section class="hero">
+  <div class="slides" id="sl">
+    <div class="slide on" id="s0"></div>
+    <div class="slide" data-bg="hero-piscine"></div>
+    <div class="slide" data-bg="hero-aerien"></div>
+  </div>
+  <div class="hero-in wrap">
 {{NOTE_HERO}}    <span class="eyebrow" data-t="eb">Assinie · PK 19 · Lagune Aby</span>
     <h1 data-t="h1">Le rêve<br><em>africain</em>, en vrai</h1>
     <p data-t="lede">46 chambres et suites, une paillote posée sur la lagune, et le silence de la Comoé. Réservez en direct — c'est ici que le tarif est le meilleur.</p>
@@ -766,22 +700,8 @@ section{padding:106px 0}
       <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span data-t="pl4">Acompte de 30 % seulement</span></li>
     </ul>
   </div>
-    <div class="vs-lieu wrap" aria-hidden="true">
-      <span class="vs-eb" data-t="vseb">La visite</span>
-      <ol id="vs-lieux">
-      <li data-t="vsl1">La lagune Aby</li>
-      <li data-t="vsl2">La paillote</li>
-      <li data-t="vsl3">L&#39;entrée</li>
-      <li data-t="vsl4">La fontaine</li>
-      <li data-t="vsl5">Le salon</li>
-      <li data-t="vsl6">La piscine</li>
-      <li data-t="vsl7">La chambre</li>
-      <li data-t="vsl8">Vue sur la lagune</li>
-      </ol>
-    </div>
-  </div>
+  <div class="scroll-hint"><i></i><span data-t="sc">Scroll</span></div>
 </section>
-<script>(function(){var c=navigator.connection||{};if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!c.saveData&&!/(^|-)2g$/.test(c.effectiveType||''))document.getElementById('visite').classList.add('vs-on')})()</script>
 <div class="booking wrap" id="reserver">
   <form class="book-card" id="bkf">
     <div class="field"><label for="d1" data-t="in">Arrivée</label><input type="date" id="d1"></div>
@@ -970,34 +890,22 @@ section{padding:106px 0}
   </div>
 </section>
 
-<section class="num-sec" id="experiences">
+<section class="exp-sec" id="experiences">
  <div class="wrap">
   <div class="sec-head reveal">
     <span class="eyebrow" data-t="e3">Sur place &amp; alentours</span>
     <h2 data-t="h3">De quoi remplir<br>une journée entière</h2>
     <a href="experiences.html" class="btn" style="margin-top:26px" data-t="vx">Toutes les expériences</a>
   </div>
+  <div class="xp reveal">
+    <a class="xp-i large" href="experiences.html#domaine"><picture><source srcset="img/opt/gal-lag-ponton.webp" type="image/webp"><img loading="lazy" src="img/opt/gal-lag-ponton.jpg" alt="La paillote sur pilotis au-dessus de la lagune Aby"></picture><div><h3 data-t="x1">La paillote</h3><p data-t="x1p">Le ponton de bois posé sur la lagune Aby — le cœur du domaine, au couchant.</p></div></a>
+    <a class="xp-i" href="experiences.html#eau"><picture><source srcset="img/opt/gal-lag-large.webp" type="image/webp"><img loading="lazy" src="img/opt/gal-lag-large.jpg" alt="La lagune Aby, vue depuis le ponton"></picture><div><h3 data-t="x2">Jet ski &amp; pirogue</h3><p data-t="x2p">Sessions encadrées et balade lagunaire avec guide local, matin ou fin d'après-midi.</p></div></a>
+    <a class="xp-i" href="carte.html"><picture><source srcset="img/opt/gal-tab-dressee.webp" type="image/webp"><img loading="lazy" src="img/opt/gal-tab-dressee.jpg" alt="Table dressée au restaurant de l'hôtel"></picture><div><h3 data-t="x3">Restaurant &amp; bar</h3><p data-t="x3p">Cuisine ivoirienne et continentale, poisson du jour, cocktails maison en terrasse.</p></div></a>
+    <a class="xp-i" href="experiences.html#domaine"><picture><source srcset="img/opt/gal-spa-bassin.webp" type="image/webp"><img loading="lazy" src="img/opt/gal-spa-bassin.jpg" alt="La piscine de l'hôtel vue d'en haut"></picture><div><h3 data-t="x4">Piscine</h3><p data-t="x4p">Grand bassin, transats et parasols, ouverte du lever du jour à la nuit tombée.</p></div></a>
+    <a class="xp-i" href="spa.html"><picture><source srcset="img/opt/spa-massage-affiche.webp" type="image/webp"><img loading="lazy" src="img/opt/spa-massage-affiche.jpg" alt="Massage au bord de la piscine"></picture><div><h3 data-t="x5">Sauna &amp; massage</h3><p data-t="x5p">Rituels et massages après une journée de plage ou de lagune.</p></div></a>
+    <a class="xp-i large" href="experiences.html#autour"><picture><source srcset="img/opt/gal-lag-cocotiers.webp" type="image/webp"><img loading="lazy" src="img/opt/gal-lag-cocotiers.jpg" alt="La lagune bordée de cocotiers"></picture><div><h3 data-t="x8">L'Embouchure</h3><p data-t="x8p">La rencontre de l'océan et de la lagune, excursion organisée par la réception.</p></div></a>
+  </div>
  </div>
-  <a class="num" href="experiences.html#domaine">
-    <div class="num-img"><picture><source srcset="img/opt/gal-lag-ponton.webp" type="image/webp"><img loading="lazy" src="img/opt/gal-lag-ponton.jpg" alt="La paillote sur pilotis au-dessus de la lagune Aby"></picture></div>
-    <div class="num-txt wrap"><span class="num-n">01</span><h3 data-t="x1">La paillote</h3><p data-t="x1p">Le ponton de bois posé sur la lagune Aby — le cœur du domaine, au couchant.</p><span class="num-go"><span data-t="go01">Le domaine</span> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
-  </a>
-  <a class="num" href="experiences.html#eau">
-    <div class="num-img"><picture><source srcset="img/opt/gal-lag-cocotiers.webp" type="image/webp"><img loading="lazy" src="img/opt/gal-lag-cocotiers.jpg" alt="La lagune bordée de cocotiers"></picture></div>
-    <div class="num-txt wrap"><span class="num-n">02</span><h3 data-t="x2">Jet ski &amp; pirogue</h3><p data-t="x2p">Sessions encadrées et balade lagunaire avec guide local, matin ou fin d'après-midi.</p><span class="num-go"><span data-t="go02">Sur l'eau</span> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
-  </a>
-  <a class="num" href="carte.html">
-    <div class="num-img"><picture><source srcset="img/opt/gal-tab-dressee.webp" type="image/webp"><img loading="lazy" src="img/opt/gal-tab-dressee.jpg" alt="Table dressée au restaurant de l'hôtel"></picture></div>
-    <div class="num-txt wrap"><span class="num-n">03</span><h3 data-t="x3">Restaurant &amp; bar</h3><p data-t="x3p">Cuisine ivoirienne et continentale, poisson du jour, cocktails maison en terrasse.</p><span class="num-go"><span data-t="go03">Voir la carte</span> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
-  </a>
-  <a class="num" href="experiences.html#domaine">
-    <div class="num-img"><picture><source srcset="img/opt/gal-spa-bassin.webp" type="image/webp"><img loading="lazy" src="img/opt/gal-spa-bassin.jpg" alt="La piscine de l'hôtel vue d'en haut"></picture></div>
-    <div class="num-txt wrap"><span class="num-n">04</span><h3 data-t="x4">Piscine</h3><p data-t="x4p">Grand bassin, transats et parasols, ouverte du lever du jour à la nuit tombée.</p><span class="num-go"><span data-t="go04">Le domaine</span> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
-  </a>
-  <a class="num" href="spa.html">
-    <div class="num-img"><picture><source srcset="img/opt/gal-spa-case.webp" type="image/webp"><img loading="lazy" src="img/opt/gal-spa-case.jpg" alt="La case du sauna, sous son toit de paille"></picture></div>
-    <div class="num-txt wrap"><span class="num-n">05</span><h3 data-t="x5">Sauna &amp; massage</h3><p data-t="x5p">Rituels et massages après une journée de plage ou de lagune.</p><span class="num-go"><span data-t="go05">Le spa</span> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
-  </a>
 </section>
 
 <section class="wrap" id="galerie">
@@ -1101,67 +1009,16 @@ setTimeout(function(){document.getElementById('pre').classList.add('done')},2600
 {{DISPO_JS}}
 {{NAV_BASE}}
 
-// La visite : le film avance avec le defilement. Position lue une fois par
-// image (requestAnimationFrame), jamais a chaque evenement.
-(function(){
-  var sec=document.getElementById('visite');if(!sec||!sec.classList.contains('vs-on'))return;
-  var film=document.getElementById('vs-film'),pin=sec.querySelector('.vs-pin'),
-      intro=document.getElementById('vs-intro'),hd=document.getElementById('hd'),lis=[].slice.call(document.querySelectorAll('#vs-lieux li')),
-      DUREE=22,PAS=2.6,duree=DUREE,cible=0,actuel=0,pret=false,tourne=false,courant=-1;
-  function borne(x){return x<0?0:x>1?1:x}
-  // le nom suit l'image vraiment affichee, pas le defilement
-  function lieu(tm){
-    var k=tm<1.2?0:Math.max(0,Math.min(lis.length-1,Math.floor((tm-.3)/PAS)));
-    if(k===courant)return;
-    lis.forEach(function(e,n){e.classList.toggle('on',n===k);e.classList.toggle('out',n<k)});
-    courant=k;
-  }
-  function boucle(){
-    var d=cible-actuel;actuel=Math.abs(d)<.004?cible:actuel+d*.18;
-    if(pret&&!film.seeking&&Math.abs(film.currentTime-actuel)>.001){try{film.currentTime=actuel}catch(e){}}
-    if(pret)lieu(film.currentTime);
-    if(Math.abs(cible-actuel)>.001)requestAnimationFrame(boucle);else tourne=false;
-  }
-  function demarrer(){if(pret||!film.duration)return;duree=film.duration;pret=true;film.classList.add('on');maj()}
-  function charger(){
-    film.addEventListener('loadeddata',demarrer);film.addEventListener('canplay',demarrer);
-    film.preload='auto';
-    film.src=innerWidth/innerHeight<.8?'video/accueil-visite-m.mp4':'video/accueil-visite.mp4';
-    var l=film.play();if(l&&l.then)l.then(function(){film.pause();demarrer()}).catch(function(){});
-  }
-  function maj(){
-    var r=sec.getBoundingClientRect(),course=sec.offsetHeight-innerHeight,
-        p=course>0?borne(-r.top/course):0,tm=p*(duree-.05),
-        a=1-borne(p/.045),l=borne((p-.03)/.03);
-    // l'en-tete reste transparent sur le film, comme en haut de page
-    if(hd)hd.classList.toggle('scrolled',r.bottom<innerHeight*1.05);
-    intro.style.opacity=a.toFixed(3);
-    intro.style.transform='translateY('+(-(1-a)*40)+'px)';
-    intro.style.visibility=a<.01?'hidden':'';
-    pin.style.setProperty('--i',a.toFixed(3));
-    pin.style.setProperty('--l',(l*(1-borne((p-.985)/.015))).toFixed(3));
-    lieu(pret?actuel:tm);
-    cible=tm;if(!tourne){tourne=true;requestAnimationFrame(boucle)}
-  }
-  var attente=false;
-  addEventListener('scroll',function(){if(!attente){attente=true;requestAnimationFrame(function(){attente=false;maj()})}},{passive:true});
-  addEventListener('resize',function(){requestAnimationFrame(maj)});
-  if(document.readyState==='complete')charger();else addEventListener('load',charger);
-  maj();
-})();
-
-// Sections 01 a 05 : la photo se rapproche a mesure qu'elle entre.
-(function(){
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  var nums=[].slice.call(document.querySelectorAll('.num')),att=false;
-  function z(){att=false;var vh=innerHeight;nums.forEach(function(n){
-    var r=n.getBoundingClientRect();if(r.bottom<0||r.top>vh)return;
-    var p=Math.max(0,Math.min(1,(vh-r.top)/(vh+r.height)));
-    n.style.setProperty('--z',(1.14-.14*p).toFixed(4));
-  })}
-  addEventListener('scroll',function(){if(!att){att=true;requestAnimationFrame(z)}},{passive:true});
-  addEventListener('resize',z);z();
-})();
+// Les visuels suivants ne sont chargés qu'une fois la page affichée.
+var sl=[].slice.call(document.querySelectorAll('#sl .slide')),si=0,rotation=0;
+var webp=document.createElement('canvas').toDataURL('image/webp').indexOf('data:image/webp')===0;
+function loadSlides(){
+  var dpr=Math.min(devicePixelRatio||1,2), besoin=innerWidth*dpr;
+  var suf=besoin<=640?'-640':besoin<=1024?'-1024':'';
+  sl.forEach(function(s){var n=s.dataset.bg;if(n)s.style.backgroundImage="url('img/opt/"+n+suf+(webp?'.webp':'.jpg')+"')"});
+  rotation=setInterval(function(){sl[si].classList.remove('on');si=(si+1)%sl.length;sl[si].classList.add('on')},6500);
+}
+if(document.readyState==='complete')loadSlides();else addEventListener('load',loadSlides);
 
 
 var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1271,8 +1128,6 @@ addEventListener('keydown',function(e){if(!lb.classList.contains('on'))return;
 
 
 var EN={book:"Book now",
-vseb:"The tour",vsl1:"The Aby Lagoon",vsl2:"The paillote",vsl3:"The entrance",vsl4:"The fountain",vsl5:"The lounge",vsl6:"The pool",vsl7:"The room",vsl8:"Lagoon view",go01:"The estate",go02:"On the water",go03:"See the menu",go04:"The estate",go05:"The spa",
-
 {{EN_NAV}}px2:"2 guests",px3:"3 guests",px4:"4 guests",px6:"6 guests",a1v:"≈ 1 h 45 by road",vx:"All experiences",vch:"Compare all seven",
 eb:"Assinie · PK 19 · Aby Lagoon",h1:"The <em>African</em> dream,<br>for real",
 lede:"46 rooms and suites, a wooden deck set out over the lagoon, and the quiet of the Comoé. Book direct — the rate is always best here.",
